@@ -26,14 +26,21 @@ Pushing to `main` automatically builds and deploys the site to GitHub Pages via
 
 ## What you can do
 
-- **The price board** — pick espresso, macchiato, cappuccino, latte or flat white. The Maribor
-  coffee index chart shows the 6-month, 1-year or 2-year average across all tracked cafés; hover or
-  tap the chart to read any month.
+- **The price board** — pick espresso, macchiato, cappuccino, latte, flat white or **matcha latte**.
+  The Maribor coffee (or matcha!) index chart shows the 6-month, 1-year or 2-year average across
+  all tracked cafés; hover or tap the chart to read any month.
+- **Matcha mode** — selecting the matcha latte tab switches the entire interface from rose to a
+  soft **light pink + matcha green** palette: green buttons, a green hero stamp and blob, the hero
+  photo and captions swap to matcha, the index line turns green and the community banner becomes
+  deep matcha green with pink glow. Switching back to any coffee drink restores the rosy theme.
+- **Matcha spots** — a dedicated **Matcha** filter chip highlights matcha-friendly cafés, including
+  two new built-in matcha spots: **M&K Matcha Kava** (Gosposka ulica 24) and **Teta Frida**
+  (Pobreška cesta 18), plus Nana’s pink matcha latte. All cafés now track matcha latte prices too.
 - **Ranked cups** — every café ordered from purse-friendly to pretty fancy, with price bars.
   Tap any row to open its full price story.
-- **The café edit** — nine Maribor cafés with aesthetic coffee photography, ratings, vibes,
-  addresses and the current price for whichever drink is selected. Search, filter by vibe, sort,
-  and save favourites (stored in your browser).
+- **The café edit** — eleven Maribor cafés (including matcha bars) with aesthetic photography,
+  ratings, vibes, addresses and the current price for whichever drink is selected. Search, filter
+  by vibe (or the green **Matcha** chip), sort, and save favourites (stored in your browser).
 - **Café detail** — a per-café chart with 6M / 1Y / 2Y ranges, a menu board with sparklines and a
   little price diary of when prices last moved.
 - **Add a price** — choose a café and drink, enter what you actually paid, and the chart, ranking,
@@ -64,7 +71,8 @@ Photography is sourced from **Pexels** (free-to-use stock imagery) and saved loc
 `public/photos/`. The photos are chosen for their pink, cosy aesthetic and do not necessarily
 depict the actual cafés. To change any image, drop a new JPG into `public/photos/` and update that
 café’s `image` (and optional `imagePosition`) in `src/data.js`. The hero photo lives at
-`public/photos/hero-cup.jpg` and is referenced in `src/components/HeroVisual.jsx`.
+`public/photos/hero-cup.jpg` (cappuccino) and `public/photos/matcha-hero.jpg` (matcha mode),
+referenced in `src/components/HeroVisual.jsx`.
 
 ## Project structure
 

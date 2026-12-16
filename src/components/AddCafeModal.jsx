@@ -21,6 +21,7 @@ const DEFAULT_PRICES = {
   cappuccino: '2.80',
   latte: '3.20',
   flatwhite: '3.00',
+  matcha: '3.30',
 }
 
 /** Read a photo, shrink it on a canvas and return a compact JPEG data URL. */

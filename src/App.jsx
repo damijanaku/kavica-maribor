@@ -50,7 +50,10 @@ const STORAGE = {
   customCafes: 'kavica:custom-cafes:v1',
 }
 
+const MATCHA_PALETTE = { cover: '#D9E9D5', accent: '#4F7A58', soft: '#EEF6EA' }
+
 const CUSTOM_PALETTES = [
+  MATCHA_PALETTE,
   { cover: '#F6D2D8', accent: '#B43C57', soft: '#FCEBED' },
   { cover: '#F9DFC9', accent: '#B7653C', soft: '#FDF1E6' },
   { cover: '#E7E4D2', accent: '#69714E', soft: '#F4F3E9' },
@@ -137,9 +140,18 @@ export default function App() {
   const [observations, setObservations] = useState(() => loadStored(STORAGE.observations, []))
   const [favorites, setFavorites] = useState(() => loadStored(STORAGE.favorites, []))
   const [reports, setReports] = useState(() => loadStored(STORAGE.reports, SEED_REPORTS))
-  const [customCafes, setCustomCafes] = useState(() => loadStored(STORAGE.customCafes, []))
+  const [customCafes, setCustomCafes] = useState(() => {
+    const stored = loadStored(STORAGE.customCafes, [])
+    if (!Array.isArray(stored)) return []
+    // Older saved cafés predate matcha — give them a friendly default price.
+    return stored.map((cafe) => ({
+      ...cafe,
+      prices: { matcha: 330, ...(cafe.prices || {}) },
+    }))
+  })
 
   const [drinkId, setDrinkId] = useState('cappuccino')
+  const isMatcha = drinkId === 'matcha'
   const [indexRangeId, setIndexRangeId] = useState('1Y')
 
   const [selectedCafeId, setSelectedCafeId] = useState(null)
@@ -160,6 +172,14 @@ export default function App() {
 
   const cafes = useMemo(() => [...customCafes].reverse().concat(CAFES), [customCafes])
 
+  // Selecting matcha shifts the whole interface into a light pink + green mood.
+  useEffect(() => {
+    document.documentElement.dataset.theme = isMatcha ? 'matcha' : 'rose'
+    return () => {
+      delete document.documentElement.dataset.theme
+    }
+  }, [isMatcha])
+
   useEffect(() => {
     if (!highlightCafeId) return undefined
     const timer = window.setTimeout(() => setHighlightCafeId(null), 5200)
@@ -176,23 +196,24 @@ export default function App() {
     setToast({ id: Date.now(), message })
   }, [])
 
-  /* ---------- cappuccino snapshot (fixed, for hero + stats) ---------- */
+  /* ---------- hero + stats snapshot (cappuccino, or matcha in matcha mode) ---------- */
+  const heroDrinkId = isMatcha ? 'matcha' : 'cappuccino'
   const capIndex = useMemo(
-    () => indexSeries('cappuccino', observations, cafes),
-    [observations, cafes],
+    () => indexSeries(heroDrinkId, observations, cafes),
+    [heroDrinkId, observations, cafes],
   )
   const capLatest = capIndex[capIndex.length - 1].value
   const capChange = changeOver(capIndex, 12)
   const capSpark = useMemo(() => capIndex.slice(-12).map((p) => p.value), [capIndex])
 
-  const cheapestCap = useMemo(() => {
+  const cheapestHero = useMemo(() => {
     const rows = cafes.map((cafe) => ({
       name: cafe.name,
-      price: currentPrice(cafe, 'cappuccino', observations, cafes),
+      price: currentPrice(cafe, heroDrinkId, observations, cafes),
     }))
     rows.sort((a, b) => a.price - b.price)
     return rows[0]
-  }, [cafes, observations])
+  }, [cafes, heroDrinkId, observations])
 
   /* ---------- price board ---------- */
   const drink = DRINKS.find((d) => d.id === drinkId) ?? DRINKS[2]
@@ -328,7 +349,10 @@ export default function App() {
 
   const handleAddCafe = useCallback(
     (payload) => {
-      const palette = CUSTOM_PALETTES[customCafes.length % CUSTOM_PALETTES.length]
+      const palette =
+        payload.category === 'matcha'
+          ? MATCHA_PALETTE
+          : CUSTOM_PALETTES[customCafes.length % CUSTOM_PALETTES.length]
       const newCafe = {
         id: `custom-${Date.now().toString(36)}`,
         isCustom: true,
@@ -497,10 +521,14 @@ export default function App() {
             </div>
 
             <HeroVisual
-              bestCafe={cheapestCap}
+              bestCafe={cheapestHero}
+              bestLabel={isMatcha ? 'Friendliest matcha' : 'Friendliest cappuccino'}
+              indexLabel={isMatcha ? 'Matcha latte index' : 'Cappuccino index'}
               indexValue={capLatest}
               indexChangePct={capChange.pct}
               sparkValues={capSpark}
+              accentColor={isMatcha ? '#4F6F57' : '#D94F70'}
+              isMatcha={isMatcha}
             />
           </div>
         </section>
@@ -523,7 +551,7 @@ export default function App() {
                 <Heart size={20} strokeWidth={2.2} />
               </span>
               <div>
-                <span className="stat-label">Avg. cappuccino</span>
+                <span className="stat-label">{isMatcha ? 'Avg. matcha latte' : 'Avg. cappuccino'}</span>
                 <strong className="stat-value">{formatEUR(capLatest)}</strong>
                 <span className="stat-note">across every tracked café</span>
               </div>
@@ -534,8 +562,10 @@ export default function App() {
               </span>
               <div>
                 <span className="stat-label">Friendliest cup</span>
-                <strong className="stat-value">{formatEUR(cheapestCap.price)}</strong>
-                <span className="stat-note">cappuccino at {cheapestCap.name}</span>
+                <strong className="stat-value">{formatEUR(cheapestHero.price)}</strong>
+                <span className="stat-note">
+                  {isMatcha ? 'matcha latte' : 'cappuccino'} at {cheapestHero.name}
+                </span>
               </div>
             </div>
             <div className="stat">
@@ -549,7 +579,9 @@ export default function App() {
               <div>
                 <span className="stat-label">12-month drift</span>
                 <strong className="stat-value">{formatPct(capChange.pct)}</strong>
-                <span className="stat-note">cappuccino index, year on year</span>
+                <span className="stat-note">
+                  {isMatcha ? 'matcha latte' : 'cappuccino'} index, year on year
+                </span>
               </div>
             </div>
           </div>
@@ -597,7 +629,7 @@ export default function App() {
                 <div className="chart-head">
                   <div>
                     <div className="chart-title-row">
-                      <h3>Maribor coffee index</h3>
+                      <h3>{isMatcha ? 'Maribor matcha index' : 'Maribor coffee index'}</h3>
                       <span className="chart-pill">{drink.name} average</span>
                     </div>
                     <div className="chart-big-row">
@@ -626,7 +658,11 @@ export default function App() {
 
                 <PriceChart
                   data={chartIndex}
-                  color="#D94F70"
+                  color={isMatcha ? '#4F8A65' : '#D94F70'}
+                  gradientFrom={isMatcha ? '#9BC9A8' : '#ec8ca0'}
+                  gradientTo={isMatcha ? '#3F7D5B' : '#c23a5c'}
+                  axisColor={isMatcha ? '#6c8273' : '#ad8a90'}
+                  gridColor={isMatcha ? '#e1ede0' : '#f1e2e2'}
                   height={292}
                   label={`Average ${drink.name.toLowerCase()} price in Maribor`}
                 />
@@ -765,7 +801,7 @@ export default function App() {
                   <button
                     key={cat.id}
                     type="button"
-                    className={`chip ${category === cat.id ? 'is-active' : ''}`}
+                    className={`chip ${category === cat.id ? 'is-active' : ''} ${cat.id === 'matcha' ? 'chip-matcha' : ''}`}
                     onClick={() => setCategory(cat.id)}
                     aria-pressed={category === cat.id}
                   >

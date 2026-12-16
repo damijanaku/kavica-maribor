@@ -15,7 +15,7 @@ function Heart({ cx, cy, s, fill = '#d94f70' }) {
   )
 }
 
-function RotatingSticker() {
+function RotatingSticker({ text }) {
   return (
     <div className="hero-sticker" aria-hidden="true">
       <svg viewBox="0 0 130 130" className="hero-sticker-svg">
@@ -43,7 +43,7 @@ function RotatingSticker() {
           fontFamily="'DM Sans Variable', sans-serif"
         >
           <textPath href="#stickerCircle" startOffset="0%" textLength="262">
-            GOOD COFFEE · GOOD MOOD · MARIBOR ·
+            {text}
           </textPath>
         </text>
         <Heart cx={65} cy={71} s={17} fill="#D94F70" />
@@ -52,7 +52,21 @@ function RotatingSticker() {
   )
 }
 
-export default function HeroVisual({ bestCafe, indexValue, indexChangePct, sparkValues }) {
+export default function HeroVisual({
+  bestCafe,
+  bestLabel = 'Friendliest cappuccino',
+  indexLabel = 'Cappuccino index',
+  indexValue,
+  indexChangePct,
+  sparkValues,
+  accentColor = '#D94F70',
+  isMatcha = false,
+}) {
+  const photoSrc = `${import.meta.env.BASE_URL}photos/${isMatcha ? 'matcha-hero.jpg' : 'hero-cup.jpg'}`
+  const stickerText = isMatcha
+    ? 'GOOD MATCHA · GOOD MOOD · MARIBOR ·'
+    : 'GOOD COFFEE · GOOD MOOD · MARIBOR ·'
+
   return (
     <div className="hero-visual">
       <div className="hero-blob hero-blob-a" aria-hidden="true" />
@@ -61,8 +75,12 @@ export default function HeroVisual({ bestCafe, indexValue, indexChangePct, spark
       <div className="hero-art-card">
         <figure className="hero-photo">
           <img
-            src={`${import.meta.env.BASE_URL}photos/hero-cup.jpg`}
-            alt="A pink cup of cappuccino with latte art on a saucer, seen from above"
+            src={photoSrc}
+            alt={
+              isMatcha
+                ? 'A pink cup of iced matcha latte on a green café table'
+                : 'A pink cup of cappuccino with latte art on a saucer, seen from above'
+            }
             draggable="false"
           />
           <div className="hero-photo-top">
@@ -74,18 +92,20 @@ export default function HeroVisual({ bestCafe, indexValue, indexChangePct, spark
               ♡ ♡ ♡
             </span>
           </div>
-          <figcaption className="art-caption">cappuccino, oat milk, extra love</figcaption>
+          <figcaption className="art-caption">
+            {isMatcha ? 'matcha, oat milk, extra love' : 'cappuccino, oat milk, extra love'}
+          </figcaption>
         </figure>
       </div>
 
-      <RotatingSticker />
+      <RotatingSticker text={stickerText} />
 
       <div className="float-card float-best">
         <span className="float-icon">
           <Coffee size={18} strokeWidth={2.2} />
         </span>
         <div className="float-text">
-          <span className="float-label">Friendliest cappuccino</span>
+          <span className="float-label">{bestLabel}</span>
           <strong>
             {formatEUR(bestCafe.price)} <em>at {bestCafe.name}</em>
           </strong>
@@ -94,7 +114,7 @@ export default function HeroVisual({ bestCafe, indexValue, indexChangePct, spark
 
       <div className="float-card float-pulse">
         <div className="pulse-top">
-          <span className="float-label">Cappuccino index</span>
+          <span className="float-label">{indexLabel}</span>
           <span className="pulse-change">
             <TrendingUp size={12} strokeWidth={2.6} />
             {formatPct(indexChangePct)}
@@ -102,7 +122,7 @@ export default function HeroVisual({ bestCafe, indexValue, indexChangePct, spark
         </div>
         <div className="pulse-bottom">
           <strong>{formatEUR(indexValue)}</strong>
-          <Sparkline values={sparkValues} color="#D94F70" width={84} height={34} />
+          <Sparkline values={sparkValues} color={accentColor} width={84} height={34} />
         </div>
         <span className="pulse-note">average cup · last 12 months</span>
       </div>

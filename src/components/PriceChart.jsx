@@ -67,6 +67,10 @@ function tickLabel(point, index) {
 export default function PriceChart({
   data,
   color = '#d94f70',
+  gradientFrom = '#ec8ca0',
+  gradientTo = '#c23a5c',
+  axisColor = '#ad8a90',
+  gridColor = '#f1e2e2',
   height = 280,
   compact = false,
   label = 'Coffee price',
@@ -174,9 +178,9 @@ export default function PriceChart({
             <stop offset="100%" stopColor={color} stopOpacity="0" />
           </linearGradient>
           <linearGradient id={`chartLine-${uid}`} x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#ec8ca0" />
+            <stop offset="0%" stopColor={gradientFrom} />
             <stop offset="55%" stopColor={color} />
-            <stop offset="100%" stopColor="#c23a5c" />
+            <stop offset="100%" stopColor={gradientTo} />
           </linearGradient>
         </defs>
 
@@ -190,7 +194,7 @@ export default function PriceChart({
                 x2={width - margins.right}
                 y1={y}
                 y2={y}
-                stroke="#f1e2e2"
+                stroke={gridColor}
                 strokeWidth="1"
                 strokeDasharray={tick === ticks[0] ? '0' : '3 5'}
               />
@@ -200,7 +204,7 @@ export default function PriceChart({
                 textAnchor="end"
                 fontSize="11"
                 fontWeight="600"
-                fill="#ad8a90"
+                fill={axisColor}
               >
                 {valuePrefix || `€${tick.toFixed(2)}`}
               </text>
@@ -220,7 +224,7 @@ export default function PriceChart({
               textAnchor={anchor}
               fontSize="11"
               fontWeight="600"
-              fill="#ad8a90"
+              fill={axisColor}
             >
               {tickLabel(data[i], i)}
             </text>

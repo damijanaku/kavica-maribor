@@ -192,6 +192,8 @@ export default function CafeModal({
             <PriceChart
               data={chartData}
               color={cafe.accent}
+              gradientFrom={cafe.accent === '#4F7A58' ? '#9BC9A8' : '#ec8ca0'}
+              gradientTo={cafe.accent === '#4F7A58' ? '#3F7D5B' : '#c23a5c'}
               height={232}
               label={`${cafe.name} ${drink.name} price history`}
             />
