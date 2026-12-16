@@ -1,0 +1,742 @@
+<?xml version="1.0" encoding="UTF-8"?><definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_Rolan" targetNamespace="http://bpmn.io/schema/bpmn" exporter="bpmn-js (https://demo.bpmn.io)" exporterVersion="18.31.1" xmlns:qbp="http://www.qbp-simulator.com/Schema201212">
+  <message id="Msg_Oprema" name="Okvarjena oprema"/>
+  <message id="Msg_Popravljeno" name="Popravljena oprema"/>
+  <collaboration id="Collab_Izposoja">
+    <participant id="P_Rolan" name="Rolan d.o.o." processRef="Process_Izposoja"/>
+  </collaboration>
+  <process id="Process_Izposoja" name="Izposoja in servis IT opreme" isExecutable="false">
+    <laneSet id="LaneSet_1">
+      <lane id="Lane_U" name="Uporabnik">
+        <flowNodeRef>Start_Zahteva</flowNodeRef>
+        <flowNodeRef>T_OddajaZahtevka</flowNodeRef>
+        <flowNodeRef>GM_Uporaba</flowNodeRef>
+        <flowNodeRef>T_Uporaba</flowNodeRef>
+        <flowNodeRef>G_Okvara</flowNodeRef>
+        <flowNodeRef>T_NapovedVracila</flowNodeRef>
+        <flowNodeRef>T_PrijavaOkvare</flowNodeRef>
+      </lane>
+      <lane id="Lane_H" name="IT helpdesk">
+        <flowNodeRef>T_EvidZahtevka</flowNodeRef>
+        <flowNodeRef>GM_Zavrnitev</flowNodeRef>
+        <flowNodeRef>T_ObvZavrnitev</flowNodeRef>
+        <flowNodeRef>End_Zavrnjen</flowNodeRef>
+        <flowNodeRef>T_ObvOdobritev</flowNodeRef>
+        <flowNodeRef>T_SprejemNapovedi</flowNodeRef>
+        <flowNodeRef>GM_Okvara</flowNodeRef>
+        <flowNodeRef>T_EvidOkvare</flowNodeRef>
+        <flowNodeRef>T_PredajaTehniku</flowNodeRef>
+        <flowNodeRef>T_ObvServis</flowNodeRef>
+        <flowNodeRef>G_SePotrebuje</flowNodeRef>
+        <flowNodeRef>T_VrnitevUporabniku</flowNodeRef>
+        <flowNodeRef>T_ObvZakljucek</flowNodeRef>
+        <flowNodeRef>End_Zakljuceno</flowNodeRef>
+      </lane>
+      <lane id="Lane_V" name="Vodja oddelka">
+        <flowNodeRef>T_Upravicenost</flowNodeRef>
+        <flowNodeRef>G_Upravicen</flowNodeRef>
+      </lane>
+      <lane id="Lane_T" name="Tehnik/serviser">
+        <flowNodeRef>G_Stanje</flowNodeRef>
+        <flowNodeRef>T_Diagnoza</flowNodeRef>
+        <flowNodeRef>T_Testiranje</flowNodeRef>
+        <flowNodeRef>G_Uspesno</flowNodeRef>
+        <flowNodeRef>GM_Odpis</flowNodeRef>
+        <flowNodeRef>T_PredlogOdpisa</flowNodeRef>
+        <flowNodeRef>T_EvidOdpisa</flowNodeRef>
+        <flowNodeRef>T_VrstaServisa</flowNodeRef>
+        <flowNodeRef>T_NotranjiServis</flowNodeRef>
+      </lane>
+      <lane id="Lane_S" name="Skladiščnik/IT administrator">
+        <flowNodeRef>T_Razpolozljivost</flowNodeRef>
+        <flowNodeRef>G_NaVoljo</flowNodeRef>
+        <flowNodeRef>T_Pridobitev</flowNodeRef>
+        <flowNodeRef>T_VnosIzposoje</flowNodeRef>
+        <flowNodeRef>T_PrevzemOpreme</flowNodeRef>
+        <flowNodeRef>T_VrnitevSkladisce</flowNodeRef>
+        <flowNodeRef>GM_Zakljucek</flowNodeRef>
+        <flowNodeRef>T_ZakljucekIzposoje</flowNodeRef>
+        <flowNodeRef>T_Priprava</flowNodeRef>
+        <flowNodeRef>T_Izrocitev</flowNodeRef>
+        <flowNodeRef>T_PregledStanja</flowNodeRef>
+      </lane>
+    </laneSet>
+    <startEvent id="Start_Zahteva" name="Potreba po izposoji opreme">
+      <outgoing>F01</outgoing>
+    </startEvent>
+    <userTask id="T_OddajaZahtevka" name="Oddaja zahtevka">
+      <incoming>F01</incoming>
+      <outgoing>F02</outgoing>
+    </userTask>
+    <serviceTask id="T_EvidZahtevka" name="Sprejem in evidentiranje zahtevka">
+      <incoming>F02</incoming>
+      <outgoing>F03</outgoing>
+    </serviceTask>
+    <userTask id="T_Upravicenost" name="Preverjanje upravičenosti">
+      <incoming>F03</incoming>
+      <outgoing>F04</outgoing>
+    </userTask>
+    <exclusiveGateway id="G_Upravicen" name="Je uporabnik upravičen?">
+      <incoming>F04</incoming>
+      <outgoing>F05</outgoing>
+      <outgoing>F06</outgoing>
+    </exclusiveGateway>
+    <userTask id="T_Razpolozljivost" name="Preverjanje razpoložljivosti">
+      <incoming>F05</incoming>
+      <outgoing>F07</outgoing>
+    </userTask>
+    <exclusiveGateway id="G_NaVoljo" name="Je oprema na voljo?">
+      <incoming>F07</incoming>
+      <outgoing>F08</outgoing>
+      <outgoing>F09</outgoing>
+    </exclusiveGateway>
+    <exclusiveGateway id="GM_Zavrnitev">
+      <incoming>F06</incoming>
+      <incoming>F09</incoming>
+      <outgoing>F10</outgoing>
+    </exclusiveGateway>
+    <sendTask id="T_ObvZavrnitev" name="Obvestilo o zavrnitvi zahtevka">
+      <incoming>F10</incoming>
+      <outgoing>F11</outgoing>
+    </sendTask>
+    <endEvent id="End_Zavrnjen" name="Zahtevek zavrnjen">
+      <incoming>F11</incoming>
+    </endEvent>
+    <sendTask id="T_ObvOdobritev" name="Obvestilo o odobritvi zahtevka">
+      <incoming>F08</incoming>
+      <outgoing>F12</outgoing>
+    </sendTask>
+    <manualTask id="T_Pridobitev" name="Pridobitev opreme iz skladišča">
+      <incoming>F12</incoming>
+      <outgoing>F13</outgoing>
+    </manualTask>
+    <userTask id="T_Priprava" name="Priprava opreme">
+      <incoming>F13</incoming>
+      <outgoing>F14</outgoing>
+    </userTask>
+    <manualTask id="T_Izrocitev" name="Izročitev opreme uporabniku">
+      <incoming>F14</incoming>
+      <outgoing>F15</outgoing>
+    </manualTask>
+    <scriptTask id="T_VnosIzposoje" name="Vnos izposoje v evidenco">
+      <incoming>F15</incoming>
+      <outgoing>F16</outgoing>
+    </scriptTask>
+    <exclusiveGateway id="GM_Uporaba">
+      <incoming>F16</incoming>
+      <incoming>F46</incoming>
+      <outgoing>F17</outgoing>
+    </exclusiveGateway>
+    <manualTask id="T_Uporaba" name="Uporaba opreme">
+      <incoming>F17</incoming>
+      <outgoing>F18</outgoing>
+    </manualTask>
+    <exclusiveGateway id="G_Okvara" name="Je prišlo do okvare?">
+      <incoming>F18</incoming>
+      <outgoing>F19</outgoing>
+      <outgoing>F20</outgoing>
+    </exclusiveGateway>
+    <userTask id="T_NapovedVracila" name="Napoved vračila">
+      <incoming>F19</incoming>
+      <outgoing>F21</outgoing>
+    </userTask>
+    <userTask id="T_SprejemNapovedi" name="Sprejem napovedi vračila">
+      <incoming>F21</incoming>
+      <outgoing>F22</outgoing>
+    </userTask>
+    <manualTask id="T_PrevzemOpreme" name="Prevzem vrnjene opreme">
+      <incoming>F22</incoming>
+      <outgoing>F23</outgoing>
+    </manualTask>
+    <userTask id="T_PregledStanja" name="Pregled stanja opreme">
+      <incoming>F23</incoming>
+      <outgoing>F24</outgoing>
+    </userTask>
+    <exclusiveGateway id="G_Stanje" name="Kakšno je stanje vrnjene opreme?">
+      <incoming>F24</incoming>
+      <outgoing>F25</outgoing>
+      <outgoing>F26</outgoing>
+      <outgoing>F27</outgoing>
+    </exclusiveGateway>
+    <userTask id="T_PrijavaOkvare" name="Prijava okvare">
+      <incoming>F20</incoming>
+      <outgoing>F28</outgoing>
+    </userTask>
+    <exclusiveGateway id="GM_Okvara">
+      <incoming>F25</incoming>
+      <incoming>F28</incoming>
+      <outgoing>F29</outgoing>
+    </exclusiveGateway>
+    <scriptTask id="T_EvidOkvare" name="Evidentiranje okvare">
+      <incoming>F29</incoming>
+      <outgoing>F30</outgoing>
+    </scriptTask>
+    <manualTask id="T_PredajaTehniku" name="Predaja opreme tehniku">
+      <incoming>F30</incoming>
+      <outgoing>F31</outgoing>
+    </manualTask>
+    <userTask id="T_Diagnoza" name="Diagnoza okvare">
+      <incoming>F31</incoming>
+      <outgoing>F32</outgoing>
+    </userTask>
+    <userTask id="T_Testiranje" name="Testiranje opreme">
+      <incoming>F38</incoming>
+      <outgoing>F40</outgoing>
+    </userTask>
+    <exclusiveGateway id="G_Uspesno" name="Je popravilo uspešno?">
+      <incoming>F40</incoming>
+      <outgoing>F41</outgoing>
+      <outgoing>F42</outgoing>
+    </exclusiveGateway>
+    <sendTask id="T_ObvServis" name="Obvestilo uporabniku o zaključku servisa">
+      <incoming>F41</incoming>
+      <outgoing>F43</outgoing>
+    </sendTask>
+    <exclusiveGateway id="G_SePotrebuje" name="Ali uporabnik še potrebuje opremo?">
+      <incoming>F43</incoming>
+      <outgoing>F44</outgoing>
+      <outgoing>F45</outgoing>
+    </exclusiveGateway>
+    <manualTask id="T_VrnitevUporabniku" name="Vrnitev opreme uporabniku">
+      <incoming>F44</incoming>
+      <outgoing>F46</outgoing>
+    </manualTask>
+    <manualTask id="T_VrnitevSkladisce" name="Vrnitev opreme v skladišče">
+      <incoming>F45</incoming>
+      <outgoing>F50</outgoing>
+    </manualTask>
+    <exclusiveGateway id="GM_Odpis">
+      <incoming>F27</incoming>
+      <incoming>F42</incoming>
+      <outgoing>F47</outgoing>
+    </exclusiveGateway>
+    <userTask id="T_PredlogOdpisa" name="Predlog za odpis">
+      <incoming>F47</incoming>
+      <outgoing>F48</outgoing>
+    </userTask>
+    <scriptTask id="T_EvidOdpisa" name="Evidentiranje odpisa">
+      <incoming>F48</incoming>
+      <outgoing>F49</outgoing>
+    </scriptTask>
+    <exclusiveGateway id="GM_Zakljucek">
+      <incoming>F26</incoming>
+      <incoming>F49</incoming>
+      <incoming>F50</incoming>
+      <outgoing>F51</outgoing>
+    </exclusiveGateway>
+    <scriptTask id="T_ZakljucekIzposoje" name="Zaključek izposoje v evidenci">
+      <incoming>F51</incoming>
+      <outgoing>F52</outgoing>
+    </scriptTask>
+    <sendTask id="T_ObvZakljucek" name="Obvestilo uporabniku o zaključku izposoje">
+      <incoming>F52</incoming>
+      <outgoing>F53</outgoing>
+    </sendTask>
+    <endEvent id="End_Zakljuceno" name="Izposoja zaključena">
+      <incoming>F53</incoming>
+    </endEvent>
+    <sequenceFlow id="F01" sourceRef="Start_Zahteva" targetRef="T_OddajaZahtevka"/>
+    <sequenceFlow id="F02" sourceRef="T_OddajaZahtevka" targetRef="T_EvidZahtevka"/>
+    <sequenceFlow id="F03" sourceRef="T_EvidZahtevka" targetRef="T_Upravicenost"/>
+    <sequenceFlow id="F04" sourceRef="T_Upravicenost" targetRef="G_Upravicen"/>
+    <sequenceFlow id="F05" name="Da" sourceRef="G_Upravicen" targetRef="T_Razpolozljivost"/>
+    <sequenceFlow id="F06" name="Ne" sourceRef="G_Upravicen" targetRef="GM_Zavrnitev"/>
+    <sequenceFlow id="F07" sourceRef="T_Razpolozljivost" targetRef="G_NaVoljo"/>
+    <sequenceFlow id="F08" name="Da" sourceRef="G_NaVoljo" targetRef="T_ObvOdobritev"/>
+    <sequenceFlow id="F09" name="Ne" sourceRef="G_NaVoljo" targetRef="GM_Zavrnitev"/>
+    <sequenceFlow id="F10" sourceRef="GM_Zavrnitev" targetRef="T_ObvZavrnitev"/>
+    <sequenceFlow id="F11" sourceRef="T_ObvZavrnitev" targetRef="End_Zavrnjen"/>
+    <sequenceFlow id="F12" sourceRef="T_ObvOdobritev" targetRef="T_Pridobitev"/>
+    <sequenceFlow id="F13" sourceRef="T_Pridobitev" targetRef="T_Priprava"/>
+    <sequenceFlow id="F14" sourceRef="T_Priprava" targetRef="T_Izrocitev"/>
+    <sequenceFlow id="F15" sourceRef="T_Izrocitev" targetRef="T_VnosIzposoje"/>
+    <sequenceFlow id="F16" sourceRef="T_VnosIzposoje" targetRef="GM_Uporaba"/>
+    <sequenceFlow id="F17" sourceRef="GM_Uporaba" targetRef="T_Uporaba"/>
+    <sequenceFlow id="F18" sourceRef="T_Uporaba" targetRef="G_Okvara"/>
+    <sequenceFlow id="F19" name="Ne" sourceRef="G_Okvara" targetRef="T_NapovedVracila"/>
+    <sequenceFlow id="F20" name="Da" sourceRef="G_Okvara" targetRef="T_PrijavaOkvare"/>
+    <sequenceFlow id="F21" sourceRef="T_NapovedVracila" targetRef="T_SprejemNapovedi"/>
+    <sequenceFlow id="F22" sourceRef="T_SprejemNapovedi" targetRef="T_PrevzemOpreme"/>
+    <sequenceFlow id="F23" sourceRef="T_PrevzemOpreme" targetRef="T_PregledStanja"/>
+    <sequenceFlow id="F24" sourceRef="T_PregledStanja" targetRef="G_Stanje"/>
+    <sequenceFlow id="F25" name="Okvara" sourceRef="G_Stanje" targetRef="GM_Okvara"/>
+    <sequenceFlow id="F26" name="Brez odstopanj" sourceRef="G_Stanje" targetRef="GM_Zakljucek"/>
+    <sequenceFlow id="F27" name="Za odpis" sourceRef="G_Stanje" targetRef="GM_Odpis"/>
+    <sequenceFlow id="F28" sourceRef="T_PrijavaOkvare" targetRef="GM_Okvara"/>
+    <sequenceFlow id="F29" sourceRef="GM_Okvara" targetRef="T_EvidOkvare"/>
+    <sequenceFlow id="F30" sourceRef="T_EvidOkvare" targetRef="T_PredajaTehniku"/>
+    <sequenceFlow id="F31" sourceRef="T_PredajaTehniku" targetRef="T_Diagnoza"/>
+    <sequenceFlow id="F32" sourceRef="T_Diagnoza" targetRef="T_VrstaServisa"/>
+    <sequenceFlow id="F33" sourceRef="T_VrstaServisa" targetRef="T_NotranjiServis"/>
+    <sequenceFlow id="F38" sourceRef="T_NotranjiServis" targetRef="T_Testiranje"/>
+    <sequenceFlow id="F40" sourceRef="T_Testiranje" targetRef="G_Uspesno"/>
+    <sequenceFlow id="F41" name="Uspešno" sourceRef="G_Uspesno" targetRef="T_ObvServis"/>
+    <sequenceFlow id="F42" name="Neuspešno" sourceRef="G_Uspesno" targetRef="GM_Odpis"/>
+    <sequenceFlow id="F43" sourceRef="T_ObvServis" targetRef="G_SePotrebuje"/>
+    <sequenceFlow id="F44" name="Da" sourceRef="G_SePotrebuje" targetRef="T_VrnitevUporabniku"/>
+    <sequenceFlow id="F45" name="Ne" sourceRef="G_SePotrebuje" targetRef="T_VrnitevSkladisce"/>
+    <sequenceFlow id="F46" sourceRef="T_VrnitevUporabniku" targetRef="GM_Uporaba"/>
+    <sequenceFlow id="F47" sourceRef="GM_Odpis" targetRef="T_PredlogOdpisa"/>
+    <sequenceFlow id="F48" sourceRef="T_PredlogOdpisa" targetRef="T_EvidOdpisa"/>
+    <sequenceFlow id="F49" sourceRef="T_EvidOdpisa" targetRef="GM_Zakljucek"/>
+    <sequenceFlow id="F50" sourceRef="T_VrnitevSkladisce" targetRef="GM_Zakljucek"/>
+    <sequenceFlow id="F51" sourceRef="GM_Zakljucek" targetRef="T_ZakljucekIzposoje"/>
+    <sequenceFlow id="F52" sourceRef="T_ZakljucekIzposoje" targetRef="T_ObvZakljucek"/>
+    <sequenceFlow id="F53" sourceRef="T_ObvZakljucek" targetRef="End_Zakljuceno"/>
+    <businessRuleTask id="T_VrstaServisa" name="Odločitev za sertvis">
+      <incoming>F32</incoming>
+      <outgoing>F33</outgoing>
+    </businessRuleTask>
+    <manualTask id="T_NotranjiServis" name="Izvedba notranjega servisa">
+      <incoming>F33</incoming>
+      <outgoing>F38</outgoing>
+    </manualTask>
+  </process>
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collab_Izposoja">
+      <bpmndi:BPMNShape id="P_Rolan_di" bpmnElement="P_Rolan" isHorizontal="true">
+        <dc:Bounds x="120" y="80" width="7178" height="1180"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_S_di" bpmnElement="Lane_S" isHorizontal="true">
+        <dc:Bounds x="150" y="1040" width="7148" height="220"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_T_di" bpmnElement="Lane_T" isHorizontal="true">
+        <dc:Bounds x="150" y="740" width="7148" height="300"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_V_di" bpmnElement="Lane_V" isHorizontal="true">
+        <dc:Bounds x="150" y="540" width="7148" height="200"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_H_di" bpmnElement="Lane_H" isHorizontal="true">
+        <dc:Bounds x="150" y="320" width="7148" height="220"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_U_di" bpmnElement="Lane_U" isHorizontal="true">
+        <dc:Bounds x="150" y="80" width="7148" height="240"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Zahteva_di" bpmnElement="Start_Zahteva">
+        <dc:Bounds x="212" y="212" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="185" y="252" width="90" height="27"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_OddajaZahtevka_di" bpmnElement="T_OddajaZahtevka">
+        <dc:Bounds x="350" y="190" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_EvidZahtevka_di" bpmnElement="T_EvidZahtevka">
+        <dc:Bounds x="520" y="440" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Upravicenost_di" bpmnElement="T_Upravicenost">
+        <dc:Bounds x="690" y="600" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_Upravicen_di" bpmnElement="G_Upravicen" isMarkerVisible="true">
+        <dc:Bounds x="885" y="615" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="818" y="573" width="90" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Razpolozljivost_di" bpmnElement="T_Razpolozljivost">
+        <dc:Bounds x="1030" y="1110" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_NaVoljo_di" bpmnElement="G_NaVoljo" isMarkerVisible="true">
+        <dc:Bounds x="1225" y="1125" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1158" y="1083" width="90" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GM_Zavrnitev_di" bpmnElement="GM_Zavrnitev" isMarkerVisible="true">
+        <dc:Bounds x="1395" y="350" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_ObvZavrnitev_di" bpmnElement="T_ObvZavrnitev">
+        <dc:Bounds x="1540" y="335" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Zavrnjen_di" bpmnElement="End_Zavrnjen">
+        <dc:Bounds x="1742" y="357" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1715" y="397" width="90" height="27"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_ObvOdobritev_di" bpmnElement="T_ObvOdobritev">
+        <dc:Bounds x="1540" y="440" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Pridobitev_di" bpmnElement="T_Pridobitev">
+        <dc:Bounds x="1710" y="1110" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Priprava_di" bpmnElement="T_Priprava">
+        <dc:Bounds x="1880" y="1110" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Izrocitev_di" bpmnElement="T_Izrocitev">
+        <dc:Bounds x="2050" y="1110" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_VnosIzposoje_di" bpmnElement="T_VnosIzposoje">
+        <dc:Bounds x="2220" y="1110" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GM_Uporaba_di" bpmnElement="GM_Uporaba" isMarkerVisible="true">
+        <dc:Bounds x="2415" y="205" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Uporaba_di" bpmnElement="T_Uporaba">
+        <dc:Bounds x="2560" y="190" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_Okvara_di" bpmnElement="G_Okvara" isMarkerVisible="true">
+        <dc:Bounds x="2755" y="205" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2688" y="163" width="90" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_NapovedVracila_di" bpmnElement="T_NapovedVracila">
+        <dc:Bounds x="2900" y="190" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_SprejemNapovedi_di" bpmnElement="T_SprejemNapovedi">
+        <dc:Bounds x="3070" y="440" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_PrevzemOpreme_di" bpmnElement="T_PrevzemOpreme">
+        <dc:Bounds x="3240" y="1110" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_PregledStanja_di" bpmnElement="T_PregledStanja">
+        <dc:Bounds x="3410" y="1110" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_Stanje_di" bpmnElement="G_Stanje" isMarkerVisible="true">
+        <dc:Bounds x="3605" y="815" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3538" y="773" width="90" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_PrijavaOkvare_di" bpmnElement="T_PrijavaOkvare">
+        <dc:Bounds x="3750" y="190" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GM_Okvara_di" bpmnElement="GM_Okvara" isMarkerVisible="true">
+        <dc:Bounds x="3775" y="455" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_EvidOkvare_di" bpmnElement="T_EvidOkvare">
+        <dc:Bounds x="3920" y="440" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_PredajaTehniku_di" bpmnElement="T_PredajaTehniku">
+        <dc:Bounds x="4090" y="440" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Diagnoza_di" bpmnElement="T_Diagnoza">
+        <dc:Bounds x="4260" y="800" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Testiranje_di" bpmnElement="T_Testiranje">
+        <dc:Bounds x="5280" y="800" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_Uspesno_di" bpmnElement="G_Uspesno" isMarkerVisible="true">
+        <dc:Bounds x="5475" y="815" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="5408" y="773" width="90" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_ObvServis_di" bpmnElement="T_ObvServis">
+        <dc:Bounds x="5620" y="440" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_SePotrebuje_di" bpmnElement="G_SePotrebuje" isMarkerVisible="true">
+        <dc:Bounds x="5815" y="455" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="5748" y="413" width="90" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_VrnitevUporabniku_di" bpmnElement="T_VrnitevUporabniku">
+        <dc:Bounds x="5960" y="440" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_VrnitevSkladisce_di" bpmnElement="T_VrnitevSkladisce">
+        <dc:Bounds x="5960" y="1110" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GM_Odpis_di" bpmnElement="GM_Odpis" isMarkerVisible="true">
+        <dc:Bounds x="6155" y="815" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_PredlogOdpisa_di" bpmnElement="T_PredlogOdpisa">
+        <dc:Bounds x="6300" y="800" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_EvidOdpisa_di" bpmnElement="T_EvidOdpisa">
+        <dc:Bounds x="6470" y="800" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GM_Zakljucek_di" bpmnElement="GM_Zakljucek" isMarkerVisible="true">
+        <dc:Bounds x="6665" y="1125" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_ZakljucekIzposoje_di" bpmnElement="T_ZakljucekIzposoje">
+        <dc:Bounds x="6810" y="1110" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_ObvZakljucek_di" bpmnElement="T_ObvZakljucek">
+        <dc:Bounds x="6980" y="440" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Zakljuceno_di" bpmnElement="End_Zakljuceno">
+        <dc:Bounds x="7182" y="462" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="7155" y="502" width="90" height="27"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_VrstaServisa_di" bpmnElement="T_VrstaServisa">
+        <dc:Bounds x="4550" y="800" width="100" height="80"/>
+        <bpmndi:BPMNLabel/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_NotranjiServis_di" bpmnElement="T_NotranjiServis">
+        <dc:Bounds x="4940" y="800" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F01_di" bpmnElement="F01">
+        <di:waypoint x="248" y="230"/>
+        <di:waypoint x="350" y="230"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F02_di" bpmnElement="F02">
+        <di:waypoint x="450" y="230"/>
+        <di:waypoint x="485" y="230"/>
+        <di:waypoint x="485" y="480"/>
+        <di:waypoint x="520" y="480"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F03_di" bpmnElement="F03">
+        <di:waypoint x="620" y="480"/>
+        <di:waypoint x="655" y="480"/>
+        <di:waypoint x="655" y="640"/>
+        <di:waypoint x="690" y="640"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F04_di" bpmnElement="F04">
+        <di:waypoint x="790" y="640"/>
+        <di:waypoint x="885" y="640"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F05_di" bpmnElement="F05">
+        <di:waypoint x="910" y="665"/>
+        <di:waypoint x="910" y="1150"/>
+        <di:waypoint x="1030" y="1150"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="916" y="677" width="80" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F06_di" bpmnElement="F06">
+        <di:waypoint x="910" y="615"/>
+        <di:waypoint x="910" y="375"/>
+        <di:waypoint x="1395" y="375"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="916" y="589" width="80" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F07_di" bpmnElement="F07">
+        <di:waypoint x="1130" y="1150"/>
+        <di:waypoint x="1225" y="1150"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F08_di" bpmnElement="F08">
+        <di:waypoint x="1275" y="1150"/>
+        <di:waypoint x="1408" y="1150"/>
+        <di:waypoint x="1408" y="480"/>
+        <di:waypoint x="1540" y="480"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1281" y="1130" width="70" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F09_di" bpmnElement="F09">
+        <di:waypoint x="1250" y="1125"/>
+        <di:waypoint x="1250" y="440"/>
+        <di:waypoint x="1420" y="440"/>
+        <di:waypoint x="1420" y="400"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1256" y="1101" width="80" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F10_di" bpmnElement="F10">
+        <di:waypoint x="1445" y="375"/>
+        <di:waypoint x="1540" y="375"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F11_di" bpmnElement="F11">
+        <di:waypoint x="1640" y="375"/>
+        <di:waypoint x="1742" y="375"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F12_di" bpmnElement="F12">
+        <di:waypoint x="1640" y="480"/>
+        <di:waypoint x="1675" y="480"/>
+        <di:waypoint x="1675" y="1150"/>
+        <di:waypoint x="1710" y="1150"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F13_di" bpmnElement="F13">
+        <di:waypoint x="1810" y="1150" />
+        <di:waypoint x="1880" y="1150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F14_di" bpmnElement="F14">
+        <di:waypoint x="1980" y="1150" />
+        <di:waypoint x="2050" y="1150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F15_di" bpmnElement="F15">
+        <di:waypoint x="2150" y="1150" />
+        <di:waypoint x="2220" y="1150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F16_di" bpmnElement="F16">
+        <di:waypoint x="2320" y="1150"/>
+        <di:waypoint x="2368" y="1150"/>
+        <di:waypoint x="2368" y="230"/>
+        <di:waypoint x="2415" y="230"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F17_di" bpmnElement="F17">
+        <di:waypoint x="2465" y="230"/>
+        <di:waypoint x="2560" y="230"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F18_di" bpmnElement="F18">
+        <di:waypoint x="2660" y="230"/>
+        <di:waypoint x="2755" y="230"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F19_di" bpmnElement="F19">
+        <di:waypoint x="2805" y="230"/>
+        <di:waypoint x="2900" y="230"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2811" y="210" width="70" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F20_di" bpmnElement="F20">
+        <di:waypoint x="2780" y="205"/>
+        <di:waypoint x="2780" y="110"/>
+        <di:waypoint x="3800" y="110"/>
+        <di:waypoint x="3800" y="190"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2786" y="179" width="80" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F21_di" bpmnElement="F21">
+        <di:waypoint x="3000" y="230"/>
+        <di:waypoint x="3035" y="230"/>
+        <di:waypoint x="3035" y="480"/>
+        <di:waypoint x="3070" y="480"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F22_di" bpmnElement="F22">
+        <di:waypoint x="3170" y="480"/>
+        <di:waypoint x="3205" y="480"/>
+        <di:waypoint x="3205" y="1150"/>
+        <di:waypoint x="3240" y="1150"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F23_di" bpmnElement="F23">
+        <di:waypoint x="3340" y="1150" />
+        <di:waypoint x="3410" y="1150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F24_di" bpmnElement="F24">
+        <di:waypoint x="3510" y="1150" />
+        <di:waypoint x="3570" y="1150" />
+        <di:waypoint x="3570" y="840" />
+        <di:waypoint x="3605" y="840" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F25_di" bpmnElement="F25">
+        <di:waypoint x="3630" y="815"/>
+        <di:waypoint x="3630" y="480"/>
+        <di:waypoint x="3775" y="480"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3636" y="789" width="80" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F26_di" bpmnElement="F26">
+        <di:waypoint x="3630" y="865"/>
+        <di:waypoint x="3630" y="1240"/>
+        <di:waypoint x="6690" y="1240"/>
+        <di:waypoint x="6690" y="1175"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3636" y="877" width="80" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F27_di" bpmnElement="F27">
+        <di:waypoint x="3655" y="840"/>
+        <di:waypoint x="3685" y="840"/>
+        <di:waypoint x="3685" y="1025"/>
+        <di:waypoint x="6180" y="1025"/>
+        <di:waypoint x="6180" y="865"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3661" y="820" width="70" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F28_di" bpmnElement="F28">
+        <di:waypoint x="3800" y="270"/>
+        <di:waypoint x="3800" y="455"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F29_di" bpmnElement="F29">
+        <di:waypoint x="3825" y="480"/>
+        <di:waypoint x="3920" y="480"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F30_di" bpmnElement="F30">
+        <di:waypoint x="4020" y="480"/>
+        <di:waypoint x="4090" y="480"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F31_di" bpmnElement="F31">
+        <di:waypoint x="4190" y="480"/>
+        <di:waypoint x="4225" y="480"/>
+        <di:waypoint x="4225" y="840"/>
+        <di:waypoint x="4260" y="840"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F32_di" bpmnElement="F32">
+        <di:waypoint x="4360" y="840"/>
+        <di:waypoint x="4550" y="840"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F33_di" bpmnElement="F33">
+        <di:waypoint x="4650" y="840"/>
+        <di:waypoint x="4940" y="840"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F38_di" bpmnElement="F38">
+        <di:waypoint x="5040" y="840"/>
+        <di:waypoint x="5280" y="840"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F40_di" bpmnElement="F40">
+        <di:waypoint x="5380" y="840"/>
+        <di:waypoint x="5475" y="840"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F41_di" bpmnElement="F41">
+        <di:waypoint x="5500" y="815"/>
+        <di:waypoint x="5500" y="480"/>
+        <di:waypoint x="5620" y="480"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="5506" y="789" width="80" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F42_di" bpmnElement="F42">
+        <di:waypoint x="5525" y="840"/>
+        <di:waypoint x="6155" y="840"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="5531" y="820" width="70" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F43_di" bpmnElement="F43">
+        <di:waypoint x="5720" y="480"/>
+        <di:waypoint x="5815" y="480"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F44_di" bpmnElement="F44">
+        <di:waypoint x="5865" y="480"/>
+        <di:waypoint x="5960" y="480"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="5871" y="460" width="70" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F45_di" bpmnElement="F45">
+        <di:waypoint x="5840" y="505"/>
+        <di:waypoint x="5840" y="1150"/>
+        <di:waypoint x="5960" y="1150"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="5846" y="517" width="80" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F46_di" bpmnElement="F46">
+        <di:waypoint x="6010" y="440"/>
+        <di:waypoint x="6010" y="150"/>
+        <di:waypoint x="2440" y="150"/>
+        <di:waypoint x="2440" y="205"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F47_di" bpmnElement="F47">
+        <di:waypoint x="6205" y="840"/>
+        <di:waypoint x="6300" y="840"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F48_di" bpmnElement="F48">
+        <di:waypoint x="6400" y="840"/>
+        <di:waypoint x="6470" y="840"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F49_di" bpmnElement="F49">
+        <di:waypoint x="6570" y="840"/>
+        <di:waypoint x="6618" y="840"/>
+        <di:waypoint x="6618" y="1150"/>
+        <di:waypoint x="6665" y="1150"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F50_di" bpmnElement="F50">
+        <di:waypoint x="6060" y="1150"/>
+        <di:waypoint x="6665" y="1150"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F51_di" bpmnElement="F51">
+        <di:waypoint x="6715" y="1150"/>
+        <di:waypoint x="6810" y="1150"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F52_di" bpmnElement="F52">
+        <di:waypoint x="6910" y="1150"/>
+        <di:waypoint x="6945" y="1150"/>
+        <di:waypoint x="6945" y="480"/>
+        <di:waypoint x="6980" y="480"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F53_di" bpmnElement="F53">
+        <di:waypoint x="7080" y="480"/>
+        <di:waypoint x="7182" y="480"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+<qbp:processSimulationInfo xmlns:qbp="http://www.qbp-simulator.com/Schema201212" id="qbp_ef540ce0-eefc-4e9b-4dd4-b991bc606deb" processInstances="100" startDateTime="2026-12-07T08:00:00.000Z" currency="EUR"><!-- PLACEHOLDER: zamenjaj z dejanskim časom med prihodi zahtevkov (iz helpdesk evidence) --><qbp:arrivalRateDistribution type="EXPONENTIAL" mean="14400" arg1="0" arg2="0"><qbp:timeUnit>seconds</qbp:timeUnit></qbp:arrivalRateDistribution><qbp:timetables><qbp:timetable id="QBP_DEFAULT_TIMETABLE" default="true" name="Default"><qbp:rules><qbp:rule fromTime="09:00:00.000+00:00" toTime="17:00:00.000+00:00" fromWeekDay="MONDAY" toWeekDay="FRIDAY"/></qbp:rules></qbp:timetable><qbp:timetable id="QBP_247_TIMETABLE" default="false" name="24/7"><qbp:rules><qbp:rule fromTime="00:00:00.000+00:00" toTime="23:59:59.999+00:00" fromWeekDay="MONDAY" toWeekDay="SUNDAY"/></qbp:rules></qbp:timetable></qbp:timetables><qbp:resources><qbp:resource id="Lane_U" name="Uporabnik" totalAmount="100" costPerHour="0" timetableId="QBP_DEFAULT_TIMETABLE"/><qbp:resource id="Lane_H" name="IT helpdesk" totalAmount="1" costPerHour="20" timetableId="QBP_DEFAULT_TIMETABLE"/><qbp:resource id="Lane_V" name="Vodja oddelka" totalAmount="1" costPerHour="30" timetableId="QBP_DEFAULT_TIMETABLE"/><qbp:resource id="Lane_T" name="Tehnik/serviser" totalAmount="1" costPerHour="18" timetableId="QBP_DEFAULT_TIMETABLE"/><qbp:resource id="Lane_S" name="Skladiščnik/IT administrator" totalAmount="1" costPerHour="15" timetableId="QBP_DEFAULT_TIMETABLE"/><qbp:resource id="QBP_SERVICE_RESOURCE_ID" name="Automated Service" totalAmount="1000" costPerHour="0" timetableId="QBP_247_TIMETABLE"/></qbp:resources><qbp:elements><qbp:element id="qbp_ba287cce-7dd8-ef84-9390-52f777db8fb4" elementId="T_Diagnoza"><qbp:durationDistribution type="NORMAL" mean="1800" arg1="300" arg2="NaN"><qbp:timeUnit>seconds</qbp:timeUnit></qbp:durationDistribution><qbp:resourceIds><qbp:resourceId>Lane_T</qbp:resourceId></qbp:resourceIds></qbp:element><qbp:element id="qbp_4c4cfa34-8b6d-4a7d-358b-9f4fb059879d" elementId="T_EvidOdpisa"><qbp:durationDistribution type="FIXED" mean="2" arg1="NaN" arg2="NaN"><qbp:timeUnit>seconds</qbp:timeUnit></qbp:durationDistribution><qbp:resourceIds><qbp:resourceId>QBP_SERVICE_RESOURCE_ID</qbp:resourceId></qbp:resourceIds></qbp:element><qbp:element id="qbp_4e39a01e-938a-d515-bac4-9044adfafb34" elementId="T_EvidOkvare"><qbp:durationDistribution type="FIXED" mean="3" arg1="NaN" arg2="NaN"><qbp:timeUnit>seconds</qbp:timeUnit></qbp:durationDistribution><qbp:resourceIds><qbp:resourceId>QBP_SERVICE_RESOURCE_ID</qbp:resourceId></qbp:resourceIds></qbp:element><qbp:element id="qbp_b8fd6f0a-ec5e-93e9-6c70-97328d8c9d8b" elementId="T_Izrocitev"><qbp:durationDistribution type="NORMAL" mean="600" arg1="120" arg2="NaN"><qbp:timeUnit>seconds</qbp:timeUnit></qbp:durationDistribution><qbp:resourceIds><qbp:resourceId>Lane_S</qbp:resourceId></qbp:resourceIds></qbp:element><qbp:element id="qbp_67631e8b-2209-6275-1e26-39dd92810b04" elementId="T_NotranjiServis"><qbp:durationDistribution type="NORMAL" mean="5400" arg1="900" arg2="NaN"><qbp:timeUnit>seconds</qbp:timeUnit></qbp:durationDistribution><qbp:resourceIds><qbp:resourceId>Lane_T</qbp:resourceId></qbp:resourceIds></qbp:element><qbp:element id="qbp_427f4373-c519-604e-932e-a29ffe520ec8" elementId="T_NapovedVracila"><qbp:durationDistribution type="NORMAL" mean="120" arg1="60" arg2="NaN"><qbp:timeUnit>seconds</qbp:timeUnit></qbp:durationDistribution><qbp:resourceIds><qbp:resourceId>Lane_U</qbp:resourceId></qbp:resourceIds></qbp:element><qbp:element id="qbp_ad7e8483-e541-8f84-08fb-0d152ead629d" elementId="T_ObvOdobritev"><qbp:durationDistribution type="FIXED" mean="120" arg1="NaN" arg2="NaN"><qbp:timeUnit>seconds</qbp:timeUnit></qbp:durationDistribution><qbp:resourceIds><qbp:resourceId>Lane_H</qbp:resourceId></qbp:resourceIds></qbp:element><qbp:element id="qbp_c8f1e8bf-1020-f0a5-8f12-16305a8b0872" elementId="T_ObvZavrnitev"><qbp:durationDistribution type="FIXED" mean="2" arg1="NaN" arg2="NaN"><qbp:timeUnit>seconds</qbp:timeUnit></qbp:durationDistribution><qbp:resourceIds><qbp:resourceId>Lane_H</qbp:resourceId></qbp:resourceIds></qbp:element><qbp:element id="qbp_10ff810e-f025-04e6-91bc-9d0bd2a31f0a" elementId="T_ObvZakljucek"><qbp:durationDistribution type="FIXED" mean="2" arg1="NaN" arg2="NaN"><qbp:timeUnit>seconds</qbp:timeUnit></qbp:durationDistribution><qbp:resourceIds><qbp:resourceId>Lane_H</qbp:resourceId></qbp:resourceIds></qbp:element><qbp:element id="qbp_c4b5d4d3-9917-912b-6f7e-61bf6270d724" elementId="T_ObvServis"><qbp:durationDistribution type="FIXED" mean="2" arg1="NaN" arg2="NaN"><qbp:timeUnit>seconds</qbp:timeUnit></qbp:durationDistribution><qbp:resourceIds><qbp:resourceId>Lane_H</qbp:resourceId></qbp:resourceIds></qbp:element><qbp:element id="qbp_a9a78238-2bb9-b294-16ec-81e9720e016a" elementId="T_OddajaZahtevka"><qbp:durationDistribution type="NORMAL" mean="300" arg1="60" arg2="NaN"><qbp:timeUnit>seconds</qbp:timeUnit></qbp:durationDistribution><qbp:resourceIds><qbp:resourceId>Lane_U</qbp:resourceId></qbp:resourceIds></qbp:element><qbp:element id="qbp_bcc1309c-647d-2fd1-b740-481be87c4993" elementId="T_PredajaTehniku"><qbp:durationDistribution type="NORMAL" mean="600" arg1="300" arg2="NaN"><qbp:timeUnit>seconds</qbp:timeUnit></qbp:durationDistribution><qbp:resourceIds><qbp:resourceId>Lane_H</qbp:resourceId></qbp:resourceIds></qbp:element><qbp:element id="qbp_29aaf451-4da3-6177-dc20-a42d004d12f9" elementId="T_PredlogOdpisa"><qbp:durationDistribution type="NORMAL" mean="600" arg1="120" arg2="NaN"><qbp:timeUnit>seconds</qbp:timeUnit></qbp:durationDistribution><qbp:resourceIds><qbp:resourceId>Lane_T</qbp:resourceId></qbp:resourceIds></qbp:element><qbp:element id="qbp_fd2aef45-3608-b0da-64c3-2d20bfedf9ad" elementId="T_PregledStanja"><qbp:durationDistribution type="NORMAL" mean="900" arg1="300" arg2="NaN"><qbp:timeUnit>seconds</qbp:timeUnit></qbp:durationDistribution><qbp:resourceIds><qbp:resourceId>Lane_S</qbp:resourceId></qbp:resourceIds></qbp:element><qbp:element id="qbp_267f3826-0f1d-afde-ad82-0c979c2ad604" elementId="T_Razpolozljivost"><qbp:durationDistribution type="NORMAL" mean="300" arg1="60" arg2="NaN"><qbp:timeUnit>seconds</qbp:timeUnit></qbp:durationDistribution><qbp:resourceIds><qbp:resourceId>Lane_S</qbp:resourceId></qbp:resourceIds></qbp:element><qbp:element id="qbp_a47b48a7-948f-a802-6b41-329bc45fe321" elementId="T_Upravicenost"><qbp:durationDistribution type="NORMAL" mean="600" arg1="120" arg2="NaN"><qbp:timeUnit>seconds</qbp:timeUnit></qbp:durationDistribution><qbp:resourceIds><qbp:resourceId>Lane_V</qbp:resourceId></qbp:resourceIds></qbp:element><qbp:element id="qbp_7b935d82-41e1-df3f-c40b-2e49206443b3" elementId="T_PrevzemOpreme"><qbp:durationDistribution type="NORMAL" mean="600" arg1="120" arg2="NaN"><qbp:timeUnit>seconds</qbp:timeUnit></qbp:durationDistribution><qbp:resourceIds><qbp:resourceId>Lane_S</qbp:resourceId></qbp:resourceIds></qbp:element><qbp:element id="qbp_7161cd3d-42ec-d760-d861-403d486a38bf" elementId="T_Pridobitev"><qbp:durationDistribution type="NORMAL" mean="900" arg1="300" arg2="NaN"><qbp:timeUnit>seconds</qbp:timeUnit></qbp:durationDistribution><qbp:resourceIds><qbp:resourceId>Lane_S</qbp:resourceId></qbp:resourceIds></qbp:element><qbp:element id="qbp_f52f1540-0213-c589-9157-31333709efd0" elementId="T_PrijavaOkvare"><qbp:durationDistribution type="NORMAL" mean="300" arg1="60" arg2="NaN"><qbp:timeUnit>seconds</qbp:timeUnit></qbp:durationDistribution><qbp:resourceIds><qbp:resourceId>Lane_U</qbp:resourceId></qbp:resourceIds></qbp:element><qbp:element id="qbp_c5cff671-423f-cb6a-db7e-bfa6297bba12" elementId="T_Priprava"><qbp:durationDistribution type="NORMAL" mean="900" arg1="240" arg2="NaN"><qbp:timeUnit>seconds</qbp:timeUnit></qbp:durationDistribution><qbp:resourceIds><qbp:resourceId>Lane_S</qbp:resourceId></qbp:resourceIds></qbp:element><qbp:element id="qbp_525a5191-8a48-5a22-b858-2fc89ba1568f" elementId="T_EvidZahtevka"><qbp:durationDistribution type="FIXED" mean="5" arg1="NaN" arg2="NaN"><qbp:timeUnit>seconds</qbp:timeUnit></qbp:durationDistribution><qbp:resourceIds><qbp:resourceId>QBP_SERVICE_RESOURCE_ID</qbp:resourceId></qbp:resourceIds></qbp:element><qbp:element id="qbp_3eb3d568-aa60-ad27-77cd-debcddfbcdb4" elementId="T_SprejemNapovedi"><qbp:durationDistribution type="NORMAL" mean="180" arg1="60" arg2="NaN"><qbp:timeUnit>seconds</qbp:timeUnit></qbp:durationDistribution><qbp:resourceIds><qbp:resourceId>Lane_H</qbp:resourceId></qbp:resourceIds></qbp:element><qbp:element id="qbp_6bd7a4b9-10c3-3345-92de-eb2915ed7c39" elementId="T_Testiranje"><qbp:durationDistribution type="NORMAL" mean="900" arg1="180" arg2="NaN"><qbp:timeUnit>seconds</qbp:timeUnit></qbp:durationDistribution><qbp:resourceIds><qbp:resourceId>Lane_T</qbp:resourceId></qbp:resourceIds></qbp:element><qbp:element id="qbp_05cf59b5-71ff-590e-ae86-19226c204745" elementId="T_Uporaba"><qbp:durationDistribution type="NORMAL" mean="28800" arg1="3600" arg2="NaN"><qbp:timeUnit>seconds</qbp:timeUnit></qbp:durationDistribution><qbp:resourceIds><qbp:resourceId>Lane_U</qbp:resourceId></qbp:resourceIds></qbp:element><qbp:element id="qbp_f0b7a98a-311a-a31d-0ec9-9585548b89f3" elementId="T_VnosIzposoje"><qbp:durationDistribution type="FIXED" mean="5" arg1="NaN" arg2="NaN"><qbp:timeUnit>seconds</qbp:timeUnit></qbp:durationDistribution><qbp:resourceIds><qbp:resourceId>QBP_SERVICE_RESOURCE_ID</qbp:resourceId></qbp:resourceIds></qbp:element><qbp:element id="qbp_5bc0f3b2-2b7b-468c-9399-ca847b234eaa" elementId="T_VrnitevUporabniku"><qbp:durationDistribution type="NORMAL" mean="300" arg1="60" arg2="NaN"><qbp:timeUnit>seconds</qbp:timeUnit></qbp:durationDistribution><qbp:resourceIds><qbp:resourceId>Lane_H</qbp:resourceId></qbp:resourceIds></qbp:element><qbp:element id="qbp_d02ab551-e12c-6cb5-a1b6-0f25414d1620" elementId="T_VrnitevSkladisce"><qbp:durationDistribution type="NORMAL" mean="600" arg1="120" arg2="NaN"><qbp:timeUnit>seconds</qbp:timeUnit></qbp:durationDistribution><qbp:resourceIds><qbp:resourceId>Lane_S</qbp:resourceId></qbp:resourceIds></qbp:element><qbp:element id="qbp_bd7c4a00-6d97-0443-d19c-a0159a09cad5" elementId="T_ZakljucekIzposoje"><qbp:durationDistribution type="FIXED" mean="5" arg1="NaN" arg2="NaN"><qbp:timeUnit>seconds</qbp:timeUnit></qbp:durationDistribution><qbp:resourceIds><qbp:resourceId>QBP_SERVICE_RESOURCE_ID</qbp:resourceId></qbp:resourceIds></qbp:element></qbp:elements><qbp:sequenceFlows><qbp:sequenceFlow elementId="F08" executionProbability="0.85"/><qbp:sequenceFlow elementId="F09" executionProbability="0.15"/><qbp:sequenceFlow elementId="F05" executionProbability="0.9"/><qbp:sequenceFlow elementId="F06" executionProbability="0.1"/><qbp:sequenceFlow elementId="F44" executionProbability="0.7"/><qbp:sequenceFlow elementId="F45" executionProbability="0.3"/><qbp:sequenceFlow elementId="F41" executionProbability="0.85"/><qbp:sequenceFlow elementId="F42" executionProbability="0.15"/><qbp:sequenceFlow elementId="F19" executionProbability="0.85"/><qbp:sequenceFlow elementId="F20" executionProbability="0.15"/><qbp:sequenceFlow elementId="F25" executionProbability="0.25"/><qbp:sequenceFlow elementId="F26" executionProbability="0.7"/><qbp:sequenceFlow elementId="F27" executionProbability="0.05"/></qbp:sequenceFlows><qbp:statsOptions/></qbp:processSimulationInfo></definitions>
