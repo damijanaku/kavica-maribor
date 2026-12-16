@@ -39,9 +39,19 @@ Pushing to `main` automatically builds and deploys the site to GitHub Pages via
 - **Add a price** — choose a café and drink, enter what you actually paid, and the chart, ranking,
   café card, stats and community feed update immediately. Observations replace that month's
   sample value for that café and drink.
+- **Add a coffee shop** — missing a spot? Add its name, neighbourhood, vibe, hours, a short note
+  and a photo (picked straight from your phone or computer and compressed in the browser). The
+  five drink prices are prefilled so it takes seconds. New cafés appear first in the café edit
+  with a “New” badge, join the charts, ranking and stats, and can be removed again from their
+  detail view. They start with a flat 24-month price line and grow a real history as prices are
+  logged.
 - **Community feed** — the freshest price reports from coffee lovers, including yours.
-- **Persistence** — favourites, added prices and feed entries live in `localStorage`, so they
-  survive a refresh. No account, no backend, no tracking.
+- **Phone-friendly by design** — an app-like bottom dock (Board, Cafés, Add price, Add café),
+  horizontally scrollable drink tabs and vibe chips, comfy bottom-sheet dialogs, larger tap
+  targets, safe-area spacing, and 16px form fields so iOS doesn’t zoom on focus.
+- **Persistence** — favourites, added cafés, prices and feed entries live in `localStorage`, so
+  they survive a refresh. No account, no backend, no tracking. Added cafés and prices are local
+  to each browser — there is no shared server database.
 
 ## A note on the data
 
@@ -73,8 +83,9 @@ src/
     PriceChart.jsx        responsive interactive SVG line chart
     Sparkline.jsx         tiny trend lines
     CafeCard.jsx          café grid card
-    CafeModal.jsx         café price history dialog
+    CafeModal.jsx         café price history dialog (+ remove custom cafés)
     AddPriceModal.jsx     share-a-price form + validation
+    AddCafeModal.jsx      add-a-café form, photo picker/compressor + validation
     Modal.jsx             accessible dialog shell (focus trap, Escape, scroll lock)
 ```
 

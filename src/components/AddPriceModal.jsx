@@ -3,8 +3,8 @@ import { Heart, Info, Plus } from 'lucide-react'
 import Modal from './Modal.jsx'
 import { CAFES, DRINKS, MIN_DATE, TODAY_ISO } from '../data.js'
 
-export default function AddPriceModal({ initial, onClose, onSubmit }) {
-  const [cafeId, setCafeId] = useState(initial?.cafeId || CAFES[0].id)
+export default function AddPriceModal({ initial, cafes = CAFES, onClose, onSubmit }) {
+  const [cafeId, setCafeId] = useState(initial?.cafeId || cafes[0].id)
   const [drinkId, setDrinkId] = useState(initial?.drinkId || 'cappuccino')
   const [price, setPrice] = useState('')
   const [date, setDate] = useState(TODAY_ISO)
@@ -12,7 +12,7 @@ export default function AddPriceModal({ initial, onClose, onSubmit }) {
   const [note, setNote] = useState('')
   const [errors, setErrors] = useState({})
 
-  const selectedCafe = CAFES.find((c) => c.id === cafeId) ?? CAFES[0]
+  const selectedCafe = cafes.find((c) => c.id === cafeId) ?? cafes[0]
   const selectedDrink = DRINKS.find((d) => d.id === drinkId) ?? DRINKS[0]
 
   const handleSubmit = (event) => {
@@ -71,7 +71,7 @@ export default function AddPriceModal({ initial, onClose, onSubmit }) {
               value={cafeId}
               onChange={(event) => setCafeId(event.target.value)}
             >
-              {CAFES.map((cafe) => (
+              {cafes.map((cafe) => (
                 <option key={cafe.id} value={cafe.id}>
                   {cafe.name} · {cafe.neighborhood}
                 </option>

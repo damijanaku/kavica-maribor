@@ -289,14 +289,51 @@ export const BASE_SERIES = Object.fromEntries(
   ]),
 )
 
+/* ---------- photo helpers ---------- */
+
+export const DEFAULT_CAFE_IMAGE = photo('hero-cup.jpg')
+
+/** Friendly fallback artwork for community-added cafés without an upload. */
+export const FALLBACK_CAFE_IMAGES = {
+  specialty: photo('hikofi.jpg'),
+  cosy: photo('moja.jpg'),
+  classic: photo('astoria.jpg'),
+  brunch: photo('nana.jpg'),
+}
+
+export function cafeImage(cafe) {
+  if (cafe?.image) return cafe.image
+  return FALLBACK_CAFE_IMAGES[cafe?.categories?.[0]] || DEFAULT_CAFE_IMAGE
+}
+
 /* ---------- live series helpers ---------- */
 
 /**
- * Returns [{ ...month, value, base, isObserved }] for one café + drink.
- * Community observations for a month replace that month's sample value.
+ * Built-in cafés have a gently rising 24-month sample history. Cafés added
+ * by the community start as a flat line at today’s menu price — every price
+ * they log from now on becomes a real point in their story.
  */
-export function seriesFor(cafeId, drinkId, observations = []) {
-  const base = BASE_SERIES[cafeId]?.[drinkId] ?? []
+export function baseSeriesFor(cafe, drinkId) {
+  const cafeId = cafe?.id
+  if (cafe && !cafe.isCustom && BASE_SERIES[cafeId]?.[drinkId]) {
+    return BASE_SERIES[cafeId][drinkId]
+  }
+  const cents = Math.round(Number(cafe?.prices?.[drinkId] ?? 0))
+  return Array(MONTHS.length).fill(cents)
+}
+
+/**
+ * Returns [{ ...month, value, base, isObserved }] for one café + drink.
+ * Community observations for a month replace that month's base value.
+ * Accepts a café object (preferred) or a café id string.
+ */
+export function seriesFor(cafeOrId, drinkId, observations = [], cafes = CAFES) {
+  const cafe =
+    typeof cafeOrId === 'string'
+      ? cafes.find((c) => c.id === cafeOrId) ?? CAFES.find((c) => c.id === cafeOrId)
+      : cafeOrId
+  const cafeId = cafe?.id ?? cafeOrId
+  const base = baseSeriesFor(cafe ?? { id: cafeId }, drinkId)
   const byMonth = new Map()
   for (const obs of observations) {
     if (obs.cafeId !== cafeId || obs.drinkId !== drinkId) continue
@@ -305,7 +342,7 @@ export function seriesFor(cafeId, drinkId, observations = []) {
     byMonth.get(key).push(Number(obs.price))
   }
   return MONTHS.map((month, i) => {
-    const baseValue = base[i] / 100
+    const baseValue = (base[i] ?? 0) / 100
     const observed = byMonth.get(month.key)
     const isObserved = Boolean(observed && observed.length)
     const value = isObserved
@@ -316,8 +353,8 @@ export function seriesFor(cafeId, drinkId, observations = []) {
 }
 
 /** Latest known price (this month) for a café + drink. */
-export function currentPrice(cafeId, drinkId, observations = []) {
-  const series = seriesFor(cafeId, drinkId, observations)
+export function currentPrice(cafeOrId, drinkId, observations = [], cafes = CAFES) {
+  const series = seriesFor(cafeOrId, drinkId, observations, cafes)
   return series[series.length - 1].value
 }
 
@@ -330,9 +367,9 @@ export function changeOver(series, monthsBack = 3) {
   return { pct: ((last - prev) / prev) * 100, abs: round2(last - prev) }
 }
 
-/** Average index across all cafés for a drink. */
-export function indexSeries(drinkId, observations = []) {
-  const all = CAFES.map((cafe) => seriesFor(cafe.id, drinkId, observations))
+/** Average index across every tracked café for a drink. */
+export function indexSeries(drinkId, observations = [], cafes = CAFES) {
+  const all = cafes.map((cafe) => seriesFor(cafe, drinkId, observations, cafes))
   return MONTHS.map((month, i) => {
     const avg = all.reduce((sum, series) => sum + series[i].value, 0) / all.length
     return { ...month, value: round2(avg) }

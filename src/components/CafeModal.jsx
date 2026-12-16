@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react'
-import { Heart, MapPin, Plus, Star, TrendingDown, TrendingUp, Minus } from 'lucide-react'
+import { Heart, MapPin, Minus, Plus, Sparkles, Star, Trash2, TrendingDown, TrendingUp } from 'lucide-react'
 import Modal from './Modal.jsx'
 import PriceChart from './PriceChart.jsx'
 import Sparkline from './Sparkline.jsx'
 import {
   CATEGORIES,
   DRINKS,
+  cafeImage,
   changeOver,
   formatEUR,
   formatPct,
@@ -26,6 +27,7 @@ export default function CafeModal({
   onToggleFavorite,
   onClose,
   onLogPrice,
+  onRemoveCafe,
 }) {
   const [drinkId, setDrinkId] = useState(initialDrinkId || 'cappuccino')
   const [rangeId, setRangeId] = useState('1Y')
@@ -34,8 +36,8 @@ export default function CafeModal({
   const range = RANGES.find((r) => r.id === rangeId) ?? RANGES[1]
 
   const series = useMemo(
-    () => seriesFor(cafe.id, drinkId, observations),
-    [cafe.id, drinkId, observations],
+    () => seriesFor(cafe, drinkId, observations),
+    [cafe, drinkId, observations],
   )
   const chartData = series.slice(-range.months)
   const current = series[series.length - 1].value
@@ -46,14 +48,14 @@ export default function CafeModal({
   const allPrices = useMemo(
     () =>
       DRINKS.map((d) => {
-        const s = seriesFor(cafe.id, d.id, observations)
+        const s = seriesFor(cafe, d.id, observations)
         return {
           drink: d,
           price: s[s.length - 1].value,
           values: s.slice(-12).map((point) => point.value),
         }
       }),
-    [cafe.id, observations],
+    [cafe, observations],
   )
 
   const diary = useMemo(() => {
@@ -61,8 +63,10 @@ export default function CafeModal({
     for (let i = series.length - 1; i >= 0 && entries.length < 5; i--) {
       const point = series[i]
       const prev = i > 0 ? series[i - 1].value : null
-      const changed = prev === null || Math.abs(point.value - prev) > 0.001 || point.isObserved
-      if (!changed && entries.length > 0) continue
+      const isLatest = entries.length === 0
+      const changed =
+        isLatest || prev === null || Math.abs(point.value - prev) > 0.001 || point.isObserved
+      if (!changed) continue
       entries.push({
         key: point.key,
         full: point.full,
@@ -86,7 +90,7 @@ export default function CafeModal({
       >
         <img
           className="cafe-modal-photo"
-          src={cafe.image}
+          src={cafeImage(cafe)}
           alt=""
           draggable="false"
           style={{ objectPosition: cafe.imagePosition }}
@@ -106,16 +110,23 @@ export default function CafeModal({
           <div className="cafe-modal-intro">
             <span className="cafe-modal-loc">
               <MapPin size={13} strokeWidth={2.4} />
-              {cafe.neighborhood} · {cafe.address}
+              {[cafe.neighborhood, cafe.address].filter(Boolean).join(' · ')}
             </span>
             <h2 id="cafe-modal-title">{cafe.name}</h2>
             <p>{cafe.blurb}</p>
             <div className="cafe-modal-meta">
-              <span className="meta-chip meta-rating">
-                <Star size={13} fill="currentColor" strokeWidth={0} />
-                {cafe.rating.toFixed(1)}
-              </span>
-              <span className="meta-chip">{cafe.hours}</span>
+              {typeof cafe.rating === 'number' ? (
+                <span className="meta-chip meta-rating">
+                  <Star size={13} fill="currentColor" strokeWidth={0} />
+                  {cafe.rating.toFixed(1)}
+                </span>
+              ) : (
+                <span className="meta-chip meta-new">
+                  <Sparkles size={12} strokeWidth={2.3} />
+                  New on Kavica
+                </span>
+              )}
+              <span className="meta-chip">{cafe.hours || 'Hours not added yet'}</span>
               {cafe.tags.map((tag) => (
                 <span key={tag} className="meta-chip">
                   {tag}
@@ -245,6 +256,16 @@ export default function CafeModal({
           <div>
             <strong>Paid a different price?</strong>
             <span>Your update helps everyone keep their coffee habit in check.</span>
+            {cafe.isCustom && onRemoveCafe && (
+              <button
+                type="button"
+                className="modal-remove-btn"
+                onClick={() => onRemoveCafe(cafe.id)}
+              >
+                <Trash2 size={13} strokeWidth={2.3} />
+                Remove this café
+              </button>
+            )}
           </div>
           <button
             type="button"

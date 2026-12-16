@@ -1,6 +1,6 @@
-import { ArrowUpRight, Heart, MapPin, Minus, Star, TrendingDown, TrendingUp } from 'lucide-react'
+import { ArrowUpRight, Heart, MapPin, Minus, Sparkles, Star, TrendingDown, TrendingUp } from 'lucide-react'
 import Sparkline from './Sparkline.jsx'
-import { CATEGORIES, formatEUR, formatPct } from '../data.js'
+import { CATEGORIES, cafeImage, formatEUR, formatPct } from '../data.js'
 
 export default function CafeCard({
   cafe,
@@ -9,6 +9,7 @@ export default function CafeCard({
   changePct,
   sparkValues,
   isFavorite,
+  isHighlighted = false,
   onToggleFavorite,
   onOpen,
 }) {
@@ -19,14 +20,14 @@ export default function CafeCard({
   const TrendIcon = changePct > 0.05 ? TrendingUp : changePct < -0.05 ? TrendingDown : Minus
 
   return (
-    <article className="cafe-card" onClick={onOpen}>
+    <article className={`cafe-card ${isHighlighted ? 'is-highlighted' : ''}`} onClick={onOpen}>
       <div
         className="cafe-card-art"
         style={{ background: `linear-gradient(140deg, ${cafe.cover} 0%, ${cafe.soft} 100%)` }}
       >
         <img
           className="cafe-photo"
-          src={cafe.image}
+          src={cafeImage(cafe)}
           alt=""
           loading="lazy"
           decoding="async"
@@ -35,10 +36,17 @@ export default function CafeCard({
         />
         <div className="cafe-art-top">
           <span className="badge badge-category">{categoryLabel}</span>
-          <span className="badge badge-rating">
-            <Star size={12} fill="currentColor" strokeWidth={0} />
-            {cafe.rating.toFixed(1)}
-          </span>
+          {typeof cafe.rating === 'number' ? (
+            <span className="badge badge-rating">
+              <Star size={12} fill="currentColor" strokeWidth={0} />
+              {cafe.rating.toFixed(1)}
+            </span>
+          ) : (
+            <span className="badge badge-new">
+              <Sparkles size={11} strokeWidth={2.4} />
+              New
+            </span>
+          )}
         </div>
         <button
           type="button"
@@ -61,7 +69,7 @@ export default function CafeCard({
       <div className="cafe-card-body">
         <div className="cafe-card-heading">
           <h3>{cafe.name}</h3>
-          <span className="cafe-address">{cafe.address}</span>
+          <span className="cafe-address">{cafe.address || `${cafe.neighborhood}, Maribor`}</span>
         </div>
         <p className="cafe-blurb">{cafe.blurb}</p>
         <div className="cafe-tags">
@@ -99,7 +107,7 @@ export default function CafeCard({
             See price history
             <ArrowUpRight size={16} strokeWidth={2.3} aria-hidden="true" />
           </button>
-          <span className="cafe-card-hours">{cafe.hours.split('·')[0].trim()}</span>
+          <span className="cafe-card-hours">{(cafe.hours || 'Hours soon').split('·')[0].trim()}</span>
         </div>
       </div>
     </article>

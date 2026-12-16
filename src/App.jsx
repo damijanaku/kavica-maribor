@@ -10,6 +10,7 @@ import {
   Search,
   SlidersHorizontal,
   Sparkles,
+  Store,
   TrendingDown,
   TrendingUp,
   X,
@@ -19,6 +20,7 @@ import PriceChart from './components/PriceChart.jsx'
 import CafeCard from './components/CafeCard.jsx'
 import CafeModal from './components/CafeModal.jsx'
 import AddPriceModal from './components/AddPriceModal.jsx'
+import AddCafeModal from './components/AddCafeModal.jsx'
 import Sparkline from './components/Sparkline.jsx'
 import {
   CAFES,
@@ -45,7 +47,17 @@ const STORAGE = {
   observations: 'kavica:observations:v1',
   favorites: 'kavica:favorites:v1',
   reports: 'kavica:reports:v1',
+  customCafes: 'kavica:custom-cafes:v1',
 }
+
+const CUSTOM_PALETTES = [
+  { cover: '#F6D2D8', accent: '#B43C57', soft: '#FCEBED' },
+  { cover: '#F9DFC9', accent: '#B7653C', soft: '#FDF1E6' },
+  { cover: '#E7E4D2', accent: '#69714E', soft: '#F4F3E9' },
+  { cover: '#E4D8F3', accent: '#765596', soft: '#F3EDFB' },
+  { cover: '#FAE8BE', accent: '#A37830', soft: '#FDF6E2' },
+  { cover: '#D9E4EA', accent: '#4D7085', soft: '#EEF4F7' },
+]
 
 function loadStored(key, fallback) {
   try {
@@ -125,12 +137,15 @@ export default function App() {
   const [observations, setObservations] = useState(() => loadStored(STORAGE.observations, []))
   const [favorites, setFavorites] = useState(() => loadStored(STORAGE.favorites, []))
   const [reports, setReports] = useState(() => loadStored(STORAGE.reports, SEED_REPORTS))
+  const [customCafes, setCustomCafes] = useState(() => loadStored(STORAGE.customCafes, []))
 
   const [drinkId, setDrinkId] = useState('cappuccino')
   const [indexRangeId, setIndexRangeId] = useState('1Y')
 
   const [selectedCafeId, setSelectedCafeId] = useState(null)
   const [addModal, setAddModal] = useState(null)
+  const [addCafeOpen, setAddCafeOpen] = useState(false)
+  const [highlightCafeId, setHighlightCafeId] = useState(null)
   const [toast, setToast] = useState(null)
 
   const [query, setQuery] = useState('')
@@ -141,6 +156,15 @@ export default function App() {
   useEffect(() => saveStored(STORAGE.observations, observations), [observations])
   useEffect(() => saveStored(STORAGE.favorites, favorites), [favorites])
   useEffect(() => saveStored(STORAGE.reports, reports), [reports])
+  useEffect(() => saveStored(STORAGE.customCafes, customCafes), [customCafes])
+
+  const cafes = useMemo(() => [...customCafes].reverse().concat(CAFES), [customCafes])
+
+  useEffect(() => {
+    if (!highlightCafeId) return undefined
+    const timer = window.setTimeout(() => setHighlightCafeId(null), 5200)
+    return () => window.clearTimeout(timer)
+  }, [highlightCafeId])
 
   useEffect(() => {
     if (!toast) return undefined
@@ -153,23 +177,29 @@ export default function App() {
   }, [])
 
   /* ---------- cappuccino snapshot (fixed, for hero + stats) ---------- */
-  const capIndex = useMemo(() => indexSeries('cappuccino', observations), [observations])
+  const capIndex = useMemo(
+    () => indexSeries('cappuccino', observations, cafes),
+    [observations, cafes],
+  )
   const capLatest = capIndex[capIndex.length - 1].value
   const capChange = changeOver(capIndex, 12)
   const capSpark = useMemo(() => capIndex.slice(-12).map((p) => p.value), [capIndex])
 
   const cheapestCap = useMemo(() => {
-    const rows = CAFES.map((cafe) => ({
+    const rows = cafes.map((cafe) => ({
       name: cafe.name,
-      price: currentPrice(cafe.id, 'cappuccino', observations),
+      price: currentPrice(cafe, 'cappuccino', observations, cafes),
     }))
     rows.sort((a, b) => a.price - b.price)
     return rows[0]
-  }, [observations])
+  }, [cafes, observations])
 
   /* ---------- price board ---------- */
   const drink = DRINKS.find((d) => d.id === drinkId) ?? DRINKS[2]
-  const indexData = useMemo(() => indexSeries(drinkId, observations), [drinkId, observations])
+  const indexData = useMemo(
+    () => indexSeries(drinkId, observations, cafes),
+    [drinkId, observations, cafes],
+  )
   const indexRange = INDEX_RANGES.find((r) => r.id === indexRangeId) ?? INDEX_RANGES[1]
   const chartIndex = useMemo(
     () => indexData.slice(-indexRange.months),
@@ -188,14 +218,14 @@ export default function App() {
   /* ---------- café rows (cards + ranking) ---------- */
   const cafeRows = useMemo(
     () =>
-      CAFES.map((cafe) => {
-        const series = seriesFor(cafe.id, drinkId, observations)
+      cafes.map((cafe) => {
+        const series = seriesFor(cafe, drinkId, observations, cafes)
         const price = series[series.length - 1].value
         const changePct = changeOver(series, 3).pct
         const sparkValues = series.slice(-12).map((p) => p.value)
         return { cafe, series, price, changePct, sparkValues }
       }),
-    [drinkId, observations],
+    [cafes, drinkId, observations],
   )
 
   const ranked = useMemo(
@@ -226,7 +256,11 @@ export default function App() {
         sorted.sort((a, b) => b.price - a.price || a.cafe.name.localeCompare(b.cafe.name))
         break
       case 'rating':
-        sorted.sort((a, b) => b.cafe.rating - a.cafe.rating || a.cafe.name.localeCompare(b.cafe.name))
+        sorted.sort(
+          (a, b) =>
+            (b.cafe.rating ?? 0) - (a.cafe.rating ?? 0) ||
+            a.cafe.name.localeCompare(b.cafe.name),
+        )
         break
       case 'name':
         sorted.sort((a, b) => a.cafe.name.localeCompare(b.cafe.name))
@@ -249,19 +283,26 @@ export default function App() {
   /* ---------- actions ---------- */
   const toggleFavorite = useCallback(
     (cafeId) => {
-      const cafe = CAFES.find((c) => c.id === cafeId)
+      const cafe = cafes.find((c) => c.id === cafeId)
       setFavorites((prev) => {
         const exists = prev.includes(cafeId)
         if (!exists) notify(`${cafe?.name ?? 'This café'} is in your favourites now. ♡`)
         return exists ? prev.filter((id) => id !== cafeId) : [...prev, cafeId]
       })
     },
-    [notify],
+    [cafes, notify],
   )
 
   const openAdd = useCallback((initial = null) => {
     setSelectedCafeId(null)
+    setAddCafeOpen(false)
     setAddModal({ initial, key: Date.now() })
+  }, [])
+
+  const openAddCafe = useCallback(() => {
+    setSelectedCafeId(null)
+    setAddModal(null)
+    setAddCafeOpen(true)
   }, [])
 
   const handleAddPrice = useCallback(
@@ -276,16 +317,74 @@ export default function App() {
       setReports((prev) => [report, ...prev].slice(0, 40))
       setDrinkId(payload.drinkId)
       setAddModal(null)
-      const cafe = CAFES.find((c) => c.id === payload.cafeId)
+      const cafe = cafes.find((c) => c.id === payload.cafeId)
       const ordered = DRINKS.find((d) => d.id === payload.drinkId)
       notify(
         `Thank you, ${payload.author}! ${ordered?.name ?? 'Coffee'} at ${cafe?.name ?? 'the café'} is now ${formatEUR(payload.price)} on the board.`,
       )
     },
-    [notify],
+    [cafes, notify],
   )
 
-  const selectedCafe = CAFES.find((c) => c.id === selectedCafeId) ?? null
+  const handleAddCafe = useCallback(
+    (payload) => {
+      const palette = CUSTOM_PALETTES[customCafes.length % CUSTOM_PALETTES.length]
+      const newCafe = {
+        id: `custom-${Date.now().toString(36)}`,
+        isCustom: true,
+        name: payload.name,
+        neighborhood: payload.neighborhood,
+        address: payload.address,
+        rating: null,
+        hours: payload.hours || 'Hours not added yet',
+        categories: [payload.category],
+        tags: [CATEGORIES.find((cat) => cat.id === payload.category)?.label ?? 'Café', 'New find'],
+        blurb:
+          payload.blurb ||
+          `A fresh find in ${payload.neighborhood} — be among the first to log a price at ${payload.name}.`,
+        image: payload.photo || '',
+        imagePosition: '50% 50%',
+        cover: palette.cover,
+        accent: palette.accent,
+        soft: palette.soft,
+        prices: payload.prices,
+        createdAt: new Date().toISOString(),
+      }
+      setCustomCafes((prev) => [...prev, newCafe])
+      setAddCafeOpen(false)
+      setQuery('')
+      setCategory('all')
+      setFavOnly(false)
+      setSort('curated')
+      setHighlightCafeId(newCafe.id)
+      notify(`Welcome to the guide, ${newCafe.name}! It’s first in the café edit. ♡`)
+      window.setTimeout(() => {
+        document.getElementById('cafes')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      }, 90)
+    },
+    [customCafes.length, notify],
+  )
+
+  const handleRemoveCafe = useCallback(
+    (cafeId) => {
+      const cafe = customCafes.find((c) => c.id === cafeId)
+      if (!cafe) return
+      const confirmed = window.confirm(
+        `Remove ${cafe.name} from Kavica? This also removes any prices logged for it on this device.`,
+      )
+      if (!confirmed) return
+      setCustomCafes((prev) => prev.filter((c) => c.id !== cafeId))
+      setObservations((prev) => prev.filter((obs) => obs.cafeId !== cafeId))
+      setReports((prev) => prev.filter((report) => report.cafeId !== cafeId))
+      setFavorites((prev) => prev.filter((id) => id !== cafeId))
+      setHighlightCafeId((prev) => (prev === cafeId ? null : prev))
+      setSelectedCafeId(null)
+      notify(`${cafe.name} was removed from your guide.`)
+    },
+    [customCafes, notify],
+  )
+
+  const selectedCafe = cafes.find((c) => c.id === selectedCafeId) ?? null
 
   /* ---------- hero snapshot ---------- */
   const year = new Date().getFullYear()
@@ -392,7 +491,7 @@ export default function App() {
                 </div>
                 <p>
                   A little diary kept by Maribor’s coffee lovers.
-                  <span>{CAFES.length} cafés · {DRINKS.length} drinks · 24 months of trends</span>
+                  <span>{cafes.length} cafés · {DRINKS.length} drinks · 24 months of trends</span>
                 </p>
               </div>
             </div>
@@ -415,7 +514,7 @@ export default function App() {
               </span>
               <div>
                 <span className="stat-label">Cafés in the guide</span>
-                <strong className="stat-value">{CAFES.length}</strong>
+                <strong className="stat-value">{cafes.length}</strong>
                 <span className="stat-note">from the center to Lent & Radvanje</span>
               </div>
             </div>
@@ -614,7 +713,7 @@ export default function App() {
               </aside>
             </div>
             <p className="board-disclaimer">
-              Illustrative monthly averages across the {CAFES.length} tracked cafés, in EUR.
+              Illustrative monthly averages across the {cafes.length} tracked cafés, in EUR.
               Community prices replace that month’s sample value as soon as they’re added.
             </p>
           </div>
@@ -634,8 +733,8 @@ export default function App() {
                 </h2>
               </div>
               <p className="section-lead">
-                Nine hand-picked Maribor cafés and one very handy price list. Tap any card to
-                peek at its full price story — and save the ones you love.
+                From long-time favourites to fresh finds, with one very handy price list. Tap
+                any card to peek at its full price story — or add a café of your own.
               </p>
             </div>
 
@@ -704,12 +803,16 @@ export default function App() {
                     ))}
                   </select>
                 </div>
+                <button type="button" className="add-shop-btn" onClick={openAddCafe}>
+                  <Plus size={15} strokeWidth={2.7} />
+                  Add a café
+                </button>
               </div>
             </div>
 
             <div className="results-line">
               <span>
-                Showing <strong>{visibleRows.length}</strong> of {CAFES.length} cafés
+                Showing <strong>{visibleRows.length}</strong> of {cafes.length} cafés
                 {filtersActive ? ' · filtered' : ''}
               </span>
               <span>
@@ -730,6 +833,7 @@ export default function App() {
                     changePct={row.changePct}
                     sparkValues={row.sparkValues}
                     isFavorite={favorites.includes(row.cafe.id)}
+                    isHighlighted={highlightCafeId === row.cafe.id}
                     onToggleFavorite={toggleFavorite}
                     onOpen={() => setSelectedCafeId(row.cafe.id)}
                   />
@@ -798,18 +902,29 @@ export default function App() {
                   Keep Maribor’s coffee prices <em>honest.</em>
                 </h2>
                 <p>
-                  Spotted a new price on the menu board? Add it in seconds and watch the charts
-                  update. Every cup counts — nobody likes a surprise at the till.
+                  Spotted a new price on the menu board — or a whole new café? Add it in seconds
+                  and watch the guide grow. Every cup counts — nobody likes a surprise at the
+                  till.
                 </p>
-                <button
-                  type="button"
-                  className="btn btn-cream btn-large"
-                  onClick={() => openAdd()}
-                >
-                  <Plus size={18} strokeWidth={2.6} />
-                  Add a price
-                  <Heart size={15} fill="currentColor" strokeWidth={0} />
-                </button>
+                <div className="community-actions">
+                  <button
+                    type="button"
+                    className="btn btn-cream btn-large"
+                    onClick={() => openAdd()}
+                  >
+                    <Plus size={18} strokeWidth={2.6} />
+                    Add a price
+                    <Heart size={15} fill="currentColor" strokeWidth={0} />
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-cream-outline btn-large"
+                    onClick={openAddCafe}
+                  >
+                    <Store size={17} strokeWidth={2.2} />
+                    Add a café
+                  </button>
+                </div>
                 <div className="steps">
                   <div className="step">
                     <span>1</span>
@@ -845,7 +960,7 @@ export default function App() {
                 </div>
                 <ul className="feed-list">
                   {reports.slice(0, 4).map((report) => {
-                    const cafe = CAFES.find((c) => c.id === report.cafeId)
+                    const cafe = cafes.find((c) => c.id === report.cafeId)
                     const reportDrink = DRINKS.find((d) => d.id === report.drinkId)
                     const tone = avatarTone(report.author)
                     return (
@@ -911,6 +1026,9 @@ export default function App() {
             <button type="button" className="footer-link-btn" onClick={() => openAdd()}>
               Add a price
             </button>
+            <button type="button" className="footer-link-btn" onClick={openAddCafe}>
+              Add a café
+            </button>
           </div>
           <div className="footer-col footer-col-wide">
             <h4>Good to know</h4>
@@ -918,8 +1036,8 @@ export default function App() {
               Kavica is a demo project: café names and neighbourhoods are real Maribor
               favourites, while prices, ratings and trends are illustrative sample data. Photos
               are aesthetic stock images via Pexels and don’t necessarily show each café. Always
-              check the menu at the counter. Your added prices and favourites stay in this
-              browser only.
+              check the menu at the counter. Cafés you add, plus your prices and favourites,
+              stay in this browser only.
             </p>
           </div>
         </div>
@@ -939,6 +1057,7 @@ export default function App() {
           onToggleFavorite={toggleFavorite}
           onClose={() => setSelectedCafeId(null)}
           onLogPrice={(initial) => openAdd(initial)}
+          onRemoveCafe={handleRemoveCafe}
         />
       )}
 
@@ -946,10 +1065,43 @@ export default function App() {
         <AddPriceModal
           key={addModal.key}
           initial={addModal.initial}
+          cafes={cafes}
           onClose={() => setAddModal(null)}
           onSubmit={handleAddPrice}
         />
       )}
+
+      {addCafeOpen && (
+        <AddCafeModal onClose={() => setAddCafeOpen(false)} onSubmit={handleAddCafe} />
+      )}
+
+      {/* ============================== MOBILE DOCK ============================== */}
+      <nav className="mobile-dock" aria-label="Quick actions">
+        <a href="#pulse" className="dock-item">
+          <span className="dock-icon dock-icon-ghost">
+            <TrendingUp size={20} strokeWidth={2.2} aria-hidden="true" />
+          </span>
+          <span>Board</span>
+        </a>
+        <a href="#cafes" className="dock-item">
+          <span className="dock-icon dock-icon-ghost">
+            <Coffee size={20} strokeWidth={2.2} aria-hidden="true" />
+          </span>
+          <span>Cafés</span>
+        </a>
+        <button type="button" className="dock-item dock-primary" onClick={() => openAdd()}>
+          <span className="dock-icon">
+            <Plus size={18} strokeWidth={2.8} aria-hidden="true" />
+          </span>
+          <span>Add price</span>
+        </button>
+        <button type="button" className="dock-item" onClick={openAddCafe}>
+          <span className="dock-icon dock-icon-soft">
+            <Store size={17} strokeWidth={2.2} aria-hidden="true" />
+          </span>
+          <span>Add café</span>
+        </button>
+      </nav>
 
       {toast && (
         <div className="toast" role="status" key={toast.id}>

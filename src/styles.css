@@ -3302,6 +3302,366 @@ svg {
   }
 }
 
+/* ============================== ADD A CAFÉ ============================== */
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a,
+label {
+  touch-action: manipulation;
+}
+
+.badge-new {
+  background: linear-gradient(140deg, #e45b7c, #cf4263);
+  box-shadow: 0 6px 14px -10px rgba(160, 40, 70, 0.5);
+  color: #fff;
+}
+
+.cafe-card.is-highlighted {
+  border-color: #e48ca1;
+  box-shadow:
+    0 0 0 3px #e9899f,
+    0 34px 60px -34px rgba(112, 38, 58, 0.5);
+  animation: newCafePulse 1.8s ease-in-out 2;
+}
+
+@keyframes newCafePulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 3px #e9899f,
+      0 34px 60px -34px rgba(112, 38, 58, 0.5);
+  }
+  50% {
+    box-shadow:
+      0 0 0 8px rgba(233, 137, 159, 0.22),
+      0 34px 60px -34px rgba(112, 38, 58, 0.5);
+  }
+}
+
+.meta-new {
+  border-color: #f3c6d0;
+  background: #fbe3e8;
+  color: #b43756;
+}
+
+.modal-remove-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 7px;
+  padding: 3px 0;
+  color: #a64a61;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 3px;
+  transition: color 0.2s ease;
+}
+
+.modal-remove-btn:hover {
+  color: #8c2d47;
+}
+
+.community-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-cream-outline {
+  padding: 12px 22px;
+  border: 1.5px solid rgba(255, 236, 230, 0.58);
+  background: transparent;
+  box-shadow: none;
+  color: #fff5f0;
+}
+
+.btn-cream-outline:hover {
+  border-color: rgba(255, 246, 242, 0.9);
+  background: rgba(255, 255, 255, 0.12);
+  transform: translateY(-2px);
+}
+
+.add-shop-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 15px;
+  border: 1.5px solid #f0b5c2;
+  border-radius: 999px;
+  background: #fbe3e8;
+  color: #b43756;
+  font-size: 0.81rem;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.add-shop-btn:hover {
+  border-color: #e59aab;
+  background: #f9d6de;
+  transform: translateY(-1px);
+}
+
+.form-field textarea {
+  width: 100%;
+  min-height: 78px;
+  padding: 11px 14px;
+  border: 1.5px solid #ecd6d9;
+  border-radius: 14px;
+  outline: none;
+  background: #fffdfb;
+  color: #412631;
+  font-size: 0.89rem;
+  font-weight: 500;
+  line-height: 1.5;
+  resize: vertical;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.form-field textarea::placeholder {
+  color: #9d818b;
+  font-weight: 500;
+}
+
+.form-field textarea:focus {
+  border-color: #e095a8;
+  box-shadow: 0 0 0 4px rgba(217, 79, 112, 0.1);
+}
+
+.photo-uploader {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.photo-drop {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 108px;
+  overflow: hidden;
+  border: 1.5px dashed #e4bcc5;
+  border-radius: 18px;
+  background: linear-gradient(150deg, #fdf3f2, #fbe8ec);
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.photo-drop:hover {
+  border-color: #da93a4;
+  background: #fdf0f2;
+}
+
+.photo-drop:focus-within {
+  outline: 2.5px solid #d94f70;
+  outline-offset: 3px;
+}
+
+.photo-drop.has-photo {
+  height: 172px;
+  border-style: solid;
+  border-color: #efd2d8;
+  background: #f8e7ea;
+}
+
+.photo-input {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.photo-empty {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 108px;
+  padding: 18px 16px;
+}
+
+.photo-empty-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: #fbe0e7;
+  color: #b83c5a;
+}
+
+.photo-empty-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.photo-empty-copy strong {
+  color: #5a3845;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.photo-empty-copy small {
+  color: #866772;
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
+.photo-preview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo-overlay {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 11px;
+  border-radius: 999px;
+  background: rgba(53, 27, 38, 0.84);
+  color: #fff8f4;
+  font-size: 0.69rem;
+  font-weight: 700;
+  line-height: 1.2;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.photo-remove {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 4px;
+  padding: 4px 2px;
+  color: #9d4b60;
+  font-size: 0.73rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.photo-remove:hover {
+  color: #832d45;
+}
+
+.photo-fallback-note {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #7d5f6b;
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
+
+.photo-fallback-note img {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  object-fit: cover;
+}
+
+.price-fieldset legend .label-optional {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.cafe-price-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cafe-price-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.cafe-price-field label {
+  color: #6f4b59;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.cafe-price-field .price-input-wrap > span {
+  left: 11px;
+  font-size: 0.78rem;
+}
+
+.cafe-price-field .price-input-wrap input {
+  padding-left: 25px;
+  padding-right: 6px;
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 620;
+}
+
+.add-cafe-head {
+  background:
+    radial-gradient(circle at 88% 20%, rgba(255, 255, 255, 0.56) 0%, transparent 34%),
+    linear-gradient(160deg, #fce4e9, #f6cfd9);
+}
+
+.add-cafe-head-icon {
+  top: auto;
+  right: 26px;
+  bottom: 22px;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.42);
+  color: #b34a64;
+  font-size: 0;
+  line-height: 0;
+  opacity: 0.85;
+  transform: rotate(7deg);
+}
+
+.add-form .btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+  transform: none;
+}
+
+.mobile-dock {
+  display: none;
+}
+
 /* ==========================================================================
    RESPONSIVE
    ========================================================================== */
@@ -3489,8 +3849,13 @@ svg {
   }
 
   .nav {
-    height: 68px;
+    justify-content: center;
+    height: 62px;
     gap: 12px;
+  }
+
+  .nav-actions {
+    display: none;
   }
 
   .logo {
@@ -3766,17 +4131,26 @@ svg {
   }
 
   .drink-tabs {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
     width: 100%;
-    justify-content: center;
-    border-radius: 26px;
+    overflow-x: auto;
     padding: 5px;
+    border-radius: 26px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .drink-tabs::-webkit-scrollbar {
+    display: none;
   }
 
   .drink-tab {
-    flex: 1 1 auto;
-    padding: 9px 12px;
-    font-size: 0.8rem;
+    flex: 0 0 auto;
+    padding: 10px 16px;
+    font-size: 0.84rem;
     text-align: center;
+    white-space: nowrap;
   }
 
   .pulse-chart-card {
@@ -3820,7 +4194,8 @@ svg {
   }
 
   .rank-row {
-    padding: 7px 3px;
+    min-height: 46px;
+    padding: 9px 3px;
   }
 
   .rank-name {
@@ -3838,41 +4213,73 @@ svg {
   .search-box {
     flex: 1 1 100%;
     max-width: none;
-    height: 46px;
+    height: 48px;
+    padding: 0 13px 0 15px;
+  }
+
+  .search-box input {
+    font-size: 16px;
   }
 
   .category-chips {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
     width: 100%;
-    gap: 6px;
+    margin: -2px -16px 0;
+    padding: 2px 16px 4px;
+    overflow-x: auto;
+    gap: 7px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .category-chips::-webkit-scrollbar {
+    display: none;
   }
 
   .chip {
-    height: 35px;
-    padding: 0 13px;
-    font-size: 0.77rem;
+    flex: 0 0 auto;
+    height: 40px;
+    padding: 0 15px;
+    font-size: 0.81rem;
   }
 
   .toolbar-right {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     width: 100%;
+    margin-left: 0;
     gap: 8px;
   }
 
   .fav-filter {
-    height: 42px;
-    padding: 0 13px;
-    font-size: 0.77rem;
+    justify-content: center;
+    width: 100%;
+    height: 44px;
+    padding: 0 10px;
+    font-size: 0.8rem;
   }
 
   .sort-wrap {
-    flex: 1;
-    height: 42px;
+    width: 100%;
+    height: 44px;
     min-width: 0;
+    padding: 0 10px 0 12px;
   }
 
   .sort-wrap select {
     flex: 1;
+    width: 100%;
     min-width: 0;
-    font-size: 0.77rem;
+    padding-right: 14px;
+    font-size: 16px;
+  }
+
+  .add-shop-btn {
+    grid-column: 1 / -1;
+    width: 100%;
+    height: 44px;
+    font-size: 0.84rem;
   }
 
   .results-line {
@@ -3897,6 +4304,18 @@ svg {
     padding: 15px 16px 15px;
   }
 
+  .fav-btn {
+    top: 9px;
+    right: 9px;
+    width: 42px;
+    height: 42px;
+  }
+
+  .cafe-card-link {
+    padding: 6px 0;
+    font-size: 0.82rem;
+  }
+
   .community-section {
     padding: 56px 0 68px;
   }
@@ -3914,6 +4333,11 @@ svg {
   .community-copy > p {
     font-size: 0.92rem;
     margin-bottom: 22px;
+  }
+
+  .community-actions {
+    flex-direction: column;
+    align-items: stretch;
   }
 
   .community-copy .btn {
@@ -3990,14 +4414,19 @@ svg {
 
   .modal-panel {
     max-height: 93vh;
+    max-height: 93dvh;
     border-radius: 28px 28px 0 0;
   }
 
   .modal-close {
     top: 12px;
     right: 12px;
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
+  }
+
+  .modal-scroll {
+    padding-bottom: env(safe-area-inset-bottom);
   }
 
   .cafe-modal-banner {
@@ -4019,14 +4448,12 @@ svg {
 
   .drink-tabs-inline {
     width: 100%;
-    justify-content: flex-start;
     margin: 14px 0;
   }
 
   .drink-tabs-inline .drink-tab {
-    flex: 1 1 auto;
-    padding: 8px 10px;
-    font-size: 0.77rem;
+    padding: 9px 14px;
+    font-size: 0.8rem;
   }
 
   .cafe-modal-grid {
@@ -4099,8 +4526,127 @@ svg {
     padding: 18px 18px 22px;
   }
 
+  .form-field input,
+  .form-field select,
+  .form-field textarea {
+    font-size: 16px;
+  }
+
+  .form-field input,
+  .form-field select {
+    height: 48px;
+  }
+
+  .form-field input[type='date'] {
+    font-size: 15px;
+  }
+
+  .cafe-price-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .cafe-price-field .price-input-wrap input {
+    height: 46px;
+    font-size: 1rem;
+  }
+
+  .add-cafe-head-icon {
+    right: 18px;
+    bottom: 18px;
+    width: 46px;
+    height: 46px;
+    border-radius: 16px;
+  }
+
+  .photo-drop.has-photo {
+    height: 190px;
+  }
+
+  .form-field textarea {
+    min-height: 84px;
+  }
+
+  .app {
+    padding-bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+
+  .mobile-dock {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 65;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    align-items: end;
+    gap: 2px;
+    padding: 7px 8px calc(6px + env(safe-area-inset-bottom));
+    border-top: 1px solid rgba(238, 216, 218, 0.85);
+    background: rgba(255, 251, 248, 0.95);
+    box-shadow: 0 -14px 32px -22px rgba(96, 32, 50, 0.38);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(140%);
+  }
+
+  .dock-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 52px;
+    padding: 3px 2px;
+    border-radius: 15px;
+    color: #845c69;
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    line-height: 1.1;
+    transition:
+      color 0.2s ease,
+      background 0.2s ease,
+      transform 0.15s ease;
+  }
+
+  .dock-item span {
+    white-space: nowrap;
+  }
+
+  .dock-item:active {
+    background: #fbeef0;
+    transform: scale(0.95);
+  }
+
+  .dock-primary {
+    color: #b43756;
+  }
+
+  .dock-icon {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 30px;
+    border-radius: 999px;
+    background: linear-gradient(140deg, #e45b7c, #cf4263);
+    box-shadow: 0 8px 16px -8px rgba(201, 64, 97, 0.7);
+    color: #fff;
+  }
+
+  .dock-icon-ghost {
+    background: transparent;
+    box-shadow: none;
+    color: #845c69;
+  }
+
+  .dock-icon-soft {
+    background: #fbe3e8;
+    box-shadow: none;
+    color: #b43756;
+  }
+
   .toast {
-    bottom: 16px;
+    bottom: calc(82px + env(safe-area-inset-bottom));
     border-radius: 16px;
   }
 }
@@ -4164,6 +4710,14 @@ svg {
 
   .form-row {
     grid-template-columns: 1fr;
+  }
+
+  .cafe-price-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .photo-drop.has-photo {
+    height: 172px;
   }
 }
 
